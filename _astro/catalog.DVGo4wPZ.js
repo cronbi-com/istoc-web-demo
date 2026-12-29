@@ -1,0 +1,1 @@
+var e=new Intl.Collator(`tr`);function t(t,n){return(n.productCount??-1)-(t.productCount??-1)||e.compare(t.name,n.name)}function n(e){return e.trim().toLocaleLowerCase(`tr`).normalize(`NFD`).replace(/\p{Diacritic}/gu,``).replaceAll(`ı`,`i`)}export{n,t};

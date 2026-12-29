@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["_astro/catalog.Cp5av7J6.js","_astro/catalog.DVGo4wPZ.js","_astro/preload-helper.BETdfBdf.js"])))=>i.map(i=>d[i]);
+import{t}from"./preload-helper.BETdfBdf.js";var e=async()=>(await t(async()=>{let{catalog:t}=await import(`./catalog.Cp5av7J6.js`);return{catalog:t}},__vite__mapDeps([0,1,2]))).catalog;export{e as t};

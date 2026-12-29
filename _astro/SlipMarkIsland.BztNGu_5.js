@@ -1,0 +1,1 @@
+import{n}from"./cart.BU_wdAnT.js";import{t}from"./jsx-runtime.CSEL2ejO.js";var e=t();function r({products:t}){let r=n.use(),i=t.filter(n=>r[n]).length;return i===0?null:e.jsxs(`p`,{className:`stamp-mark w-fit text-caption font-semibold`,children:[`Sepetinizde `,i,` ürün`]},i)}export{r as SlipMarkIsland};
