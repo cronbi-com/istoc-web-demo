@@ -1,0 +1,84 @@
+{
+  "components": {
+    "liste": {
+      "id": "liste",
+      "name": "Ürünlistesi",
+      "path": "./stories/Listing.stories.tsx",
+      "stories": {
+        "liste--budget-picker": {
+          "id": "liste--budget-picker",
+          "name": "Bütçe seçici",
+          "snippet": "const BudgetPicker = () => <></>;",
+          "template": [
+            "const BudgetPicker = () => <></>;"
+          ]
+        },
+        "liste--subcategory-rail": {
+          "id": "liste--subcategory-rail",
+          "name": "Alt kategori şeridi",
+          "snippet": "const SubcategoryRail = () => <></>;",
+          "template": [
+            "const SubcategoryRail = () => <></>;"
+          ]
+        },
+        "liste--filter-panel": {
+          "id": "liste--filter-panel",
+          "name": "Filtreler",
+          "snippet": "const FilterPanel = () => <></>;",
+          "template": [
+            "const FilterPanel = () => <></>;"
+          ]
+        },
+        "liste--filter-drawer": {
+          "id": "liste--filter-drawer",
+          "name": "Filtre çekmecesi",
+          "snippet": "const FilterDrawer = () => <></>;",
+          "template": [
+            "const FilterDrawer = () => <></>;"
+          ]
+        },
+        "liste--filter-chips": {
+          "id": "liste--filter-chips",
+          "name": "Seçili filtreler",
+          "snippet": "const FilterChips = () => <></>;",
+          "template": [
+            "const FilterChips = () => <></>;"
+          ]
+        },
+        "liste--product-cards": {
+          "id": "liste--product-cards",
+          "name": "Ürün kartları",
+          "snippet": "const ProductCards = () => <></>;",
+          "template": [
+            "const ProductCards = () => <></>;"
+          ]
+        },
+        "liste--order-list": {
+          "id": "liste--order-list",
+          "name": "Sipariş listesi",
+          "snippet": "const OrderList = () => <></>;",
+          "template": [
+            "const OrderList = () => <></>;"
+          ]
+        },
+        "liste--summary-table": {
+          "id": "liste--summary-table",
+          "name": "Koşul özeti",
+          "snippet": "const SummaryTable = () => <></>;",
+          "template": [
+            "const SummaryTable = () => <></>;"
+          ]
+        },
+        "liste--listing-closing": {
+          "id": "liste--listing-closing",
+          "name": "Liste kapanışı",
+          "snippet": "const ListingClosing = () => <></>;",
+          "template": [
+            "const ListingClosing = () => <></>;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

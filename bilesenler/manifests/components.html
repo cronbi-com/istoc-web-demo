@@ -1,0 +1,3967 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Components Manifest</title>
+  <style>
+      :root {
+          --bg: #0b0c10;
+          --panel: #121318;
+          --muted: #9aa0a6;
+          --fg: #e8eaed;
+          --ok: #22c55e;
+          --info: #1e88e5;
+          --err: #c62828;
+          --ok-bg: #0c1a13;
+          --info-bg: #0c1624;
+          --err-bg: #1a0e0e;
+          --chip: #1f2330;
+          --border: #2b2f3a;
+          --link: #8ab4f8;
+          --active-ring: 1px; /* 1px active ring for pills and toggles */
+      }
+
+      * {
+          box-sizing: border-box;
+      }
+
+      html,
+      body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--fg);
+          font: 14px/1.5 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Ubuntu,
+          Cantarell,
+          'Helvetica Neue',
+          Arial,
+          'Noto Sans';
+      }
+
+      .wrap {
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 16px 20px;
+      }
+
+      header {
+          position: sticky;
+          top: 0;
+          backdrop-filter: blur(6px);
+          background: color-mix(in srgb, var(--bg) 84%, transparent);
+          border-bottom: 1px solid var(--border);
+          z-index: 10;
+      }
+
+      h1 {
+          font-size: 20px;
+          margin: 0 0 6px;
+      }
+
+      .summary {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          align-items: center;
+      }
+
+      /* Top filter pills */
+      .filter-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          background: var(--panel);
+          text-decoration: none;
+          cursor: pointer;
+          user-select: none;
+          color: var(--fg);
+      }
+
+      .filter-pill.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: color-mix(in srgb, var(--ok) 18%, #000);
+      }
+
+      .filter-pill.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+      }
+
+      .filter-pill.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+      }
+
+      .filter-pill.all {
+          color: #d7dbe0;
+          border-color: var(--border);
+          background: var(--panel);
+      }
+
+      .filter-pill[aria-disabled='true'] {
+          cursor: default;
+          text-decoration: none;
+      }
+
+      .filter-pill:focus,
+      .filter-pill:active {
+          outline: none;
+          box-shadow: none;
+      }
+
+      /* Selected top pill ring via :target */
+      #filter-all:target ~ header .filter-pill[data-k='all'],
+      #filter-errors:target ~ header .filter-pill[data-k='errors'],
+      #filter-infos:target ~ header .filter-pill[data-k='infos'],
+      #filter-story-errors:target ~ header .filter-pill[data-k='story-errors'],
+      #filter-story-warnings:target ~ header .filter-pill[data-k='story-warnings'],
+      #filter-no-api:target ~ header .filter-pill[data-k='no-api'],
+      #filter-doc-errors:target ~ header .filter-pill[data-k='docs'],
+      #filter-docs:target ~ header .filter-pill[data-k='docs'] {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Hidden targets for filtering */
+      #filter-all,
+      #filter-errors,
+      #filter-infos,
+      #filter-story-errors,
+      #filter-story-warnings,
+      #filter-no-api,
+      #filter-doc-errors,
+      #filter-docs {
+          display: none;
+      }
+
+      main {
+          padding: 36px 0 40px;
+      }
+
+      .grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 18px;
+      }
+
+      /* one card per row */
+
+      .card {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          /* Keep a deep-linked card clear of the sticky header when scrolled into view */
+          scroll-margin-top: 110px;
+      }
+
+      /* Highlight the card deep-linked via components.html#<manifest-id> */
+      .card:target {
+          box-shadow: 0 0 0 2px var(--info);
+          border-color: var(--info);
+      }
+
+      .head {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+      }
+
+      .title {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+      }
+
+      .title h2 {
+          font-size: 16px;
+          margin: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .meta {
+          font-size: 12px;
+          color: var(--muted);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .kv {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+      }
+
+      .chip {
+          font-size: 12px;
+          padding: 4px 8px;
+          border-radius: 999px;
+          background: var(--chip);
+          border: 1px solid var(--border);
+      }
+
+      .hint {
+          color: var(--muted);
+          font-size: 12px;
+      }
+
+      .badges {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      /* Per-card badges: labels become toggles when clickable */
+      .badge {
+          font-size: 12px;
+          padding: 3px 8px;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--chip);
+          color: #d7dbe0;
+      }
+
+      .badge.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+      }
+
+      .badge.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+      }
+
+      .badge.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .snippet-warning {
+          margin-top: 8px;
+          padding: 8px 10px;
+          border-radius: 8px;
+          border: 1px solid color-mix(in srgb, var(--info) 45%, var(--border));
+          background: var(--info-bg);
+          color: #b3d9ff;
+          font-size: 12px;
+      }
+
+      .as-toggle {
+          cursor: pointer;
+      }
+
+      /* 1px ring on active toggle */
+      .tg-err:checked + label.as-toggle,
+      .tg-info:checked + label.as-toggle,
+      .tg-stories:checked + label.as-toggle,
+      .tg-docs:checked + label.as-toggle,
+      .tg-subcomponents:checked + label.as-toggle,
+      .tg-content:checked + label.as-toggle,
+      .tg-props:checked + label.as-toggle {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Panels: hidden by default, shown when respective toggle checked */
+      .panels {
+          display: grid;
+          gap: 10px;
+      }
+
+      .panel {
+          display: none;
+      }
+
+      .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+
+      .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-props:checked ~ .panels .panel-props {
+          display: grid;
+      }
+
+      /* Colored notes for API error + info */
+      .note {
+          padding: 12px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+      }
+
+      .note.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+          color: #ffd1d4;
+      }
+
+      .note.info {
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+          color: #d6e8ff;
+      }
+
+      .note.ok {
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: var(--ok-bg);
+          color: var(--fg);
+      }
+
+      .note-title {
+          font-weight: 600;
+          margin-bottom: 6px;
+      }
+
+      .note-body {
+          white-space: normal;
+      }
+
+      /* Story error cards */
+      .ex {
+          padding: 10px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          background: #0f131b;
+      }
+
+      .ex.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          display: inline-block;
+      }
+
+      .dot-ok {
+          background: var(--ok);
+      }
+
+      .dot-err {
+          background: var(--err);
+      }
+
+      .ex-name {
+          font-weight: 600;
+      }
+
+      /* Error groups (visible in errors filter) */
+      .error-groups {
+          display: none;
+          margin-bottom: 16px;
+      }
+
+      .group {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          overflow: hidden;
+      }
+
+      .group + .group {
+          margin-top: 12px;
+      }
+
+      .group-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 14px;
+          cursor: pointer;
+          border-bottom: 1px solid var(--border);
+      }
+
+      .group-header:hover {
+          background: #141722;
+      }
+
+      .group-title {
+          font-weight: 600;
+          flex: 1;
+      }
+
+      .group-count {
+          font-size: 12px;
+          color: var(--muted);
+      }
+
+      .group-cards {
+          display: none;
+          padding: 12px;
+      }
+
+      .group .card {
+          margin: 12px 0;
+      }
+
+      .group .card:first-child {
+          margin-top: 0;
+      }
+
+      .group .card:last-child {
+          margin-bottom: 0;
+      }
+
+      /* caret rotation */
+      .group-tg:checked + label .caret {
+          transform: rotate(90deg);
+      }
+
+      .caret {
+          transition: transform 0.15s ease;
+      }
+
+      /* toggle body */
+      .group-tg:checked ~ .group-cards {
+          display: block;
+      }
+
+      /* CSS-only filtering of cards via top pills */
+      #filter-errors:target ~ main .card:not(.has-error):not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-infos:target ~ main .card:not(.has-info) {
+          display: none;
+      }
+
+      #filter-story-errors:target ~ main .card:not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-story-warnings:target ~ main .card:not(.has-story-warning) {
+          display: none;
+      }
+
+      #filter-no-api:target ~ main .card:not(.missing-api) {
+          display: none;
+      }
+
+      #filter-doc-errors:target ~ main .card:not(.has-doc-error) {
+          display: none;
+      }
+
+      #filter-docs:target ~ main .card:has(> .tg-docs),
+      #filter-docs:target ~ main .card.is-doc {
+          display: block;
+      }
+
+      #filter-docs:target ~ main .card:not(:has(> .tg-docs)):not(.is-doc) {
+          display: none;
+      }
+
+      #filter-all:target ~ main .card {
+          display: block;
+      }
+
+      /* In errors view, hide standalone component-error cards in the regular grid (they will appear in groups) */
+      #filter-errors:target ~ main .grid .card.has-error {
+          display: none;
+      }
+
+      /* Show grouped section only in errors view */
+      #filter-errors:target ~ main .error-groups {
+          display: block;
+      }
+
+      /* Section titles */
+      .section-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--muted);
+          margin: 24px 0 12px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid var(--border);
+      }
+      .section-title:first-child {
+          margin-top: 0;
+      }
+
+      /* When a toggle is checked, show the corresponding panel */
+      .card > .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+      
+      .card > .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+      }
+      
+      .card > .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+      }
+
+      .card > .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+      }
+
+      .card > .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+      }
+
+      .card > .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+      }
+
+      /* Add vertical spacing around panels only when any panel is visible */
+      .card > .tg-err:checked ~ .panels,
+      .card > .tg-info:checked ~ .panels,
+      .card > .tg-stories:checked ~ .panels,
+      .card > .tg-docs:checked ~ .panels,
+      .card > .tg-subcomponents:checked ~ .panels,
+      .card > .tg-content:checked ~ .panels,
+      .card > .tg-props:checked ~ .panels {
+          margin: 10px 0;
+      }
+
+      /* Optional: a subtle 1px ring on the active badge, using :has() if available */
+      @supports selector(.card:has(.tg-err:checked)) {
+          .card:has(.tg-err:checked) label[for$='-err'],
+          .card:has(.tg-info:checked) label[for$='-info'],
+          .card:has(.tg-stories:checked) label[for$='-stories'],
+          .card:has(.tg-docs:checked) label[for$='-docs'],
+          .card:has(.tg-subcomponents:checked) label[for$='-subcomponents'],
+          .card:has(.tg-content:checked) label[for$='-content'],
+          .card:has(.tg-props:checked) label[for$='-props'] {
+              box-shadow: 0 0 0 1px currentColor;
+              border-color: currentColor;
+          }
+      }
+
+      /* Wrap long lines in code blocks at ~120 characters */
+      pre, code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+      pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          overflow-x: auto; /* fallback for extremely long tokens */
+          margin: 8px 0 0;
+      }
+      pre > code {
+          display: block;
+          white-space: inherit;
+          overflow-wrap: inherit;
+          word-break: inherit;
+          inline-size: min(100%, 120ch);
+      }
+
+      /* MDX content container for docs */
+      .mdx-content {
+          background: #0f131b;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px;
+          max-height: 400px;
+          overflow-y: auto;
+          margin-top: 8px;
+      }
+  </style>
+</head>
+<body>
+<!-- Hidden targets for the top-level filters -->
+<span id="filter-all"></span>
+<span id="filter-errors"></span>
+<span id="filter-infos"></span>
+<span id="filter-story-errors"></span>
+<span id="filter-story-warnings"></span>
+<span id="filter-no-api"></span>
+<span id="filter-doc-errors"></span>
+<span id="filter-docs"></span>
+<header>
+  <div class="wrap">
+    <h1>Manifest Debugger</h1>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">7/7 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/7 infos</a><span class="filter-pill ok" aria-disabled="true">74 stories ok</span></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="note ok" style="margin-bottom: 16px;">
+              Using <code>react-component-meta</code>. Generation took <strong>0.0s</strong>.
+            </div>
+    <h2 class="section-title">Components</h2>
+    <div class="grid" role="list">
+      
+<article
+  id="anasayfa"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Anasayfa">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Anasayfa</h2>
+      <div class="badges">
+        <label for="c-0-anasayfa-err" class="badge err as-toggle">API error</label>
+        <label for="c-0-anasayfa-info" class="badge info as-toggle">1 info</label>
+        <label for="c-0-anasayfa-stories" class="badge ok as-toggle">22 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Home.stories.tsx">anasayfa · ./stories/Home.stories.tsx</div>
+    
+    <div class="hint">Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-0-anasayfa-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-0-anasayfa-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-0-anasayfa-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Home.stories.tsx: (4:0)
+&gt; 4 | export default { title: &quot;Anasayfa&quot;, id: &quot;anasayfa&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+    | ^
+
+./stories/Home.stories.tsx:
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+
+/** Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır. */
+export default { title: &quot;Anasayfa&quot;, id: &quot;anasayfa&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+export const Hero = { name: &quot;Açılış&quot; };
+export const HeroSearch = { name: &quot;Büyük arama&quot; };
+export const Stats = { name: &quot;Rakamlar&quot; };
+export const SectionIndex = { name: &quot;Bölüm çubuğu&quot; };
+export const Why = { name: &quot;Neden iStoc&quot; };
+export const Categories = { name: &quot;Kategoriler&quot; };
+export const CategoryExplorer = { name: &quot;Kategori süzgeci&quot; };
+export const Products = { name: &quot;Ürünler&quot; };
+export const Quote = { name: &quot;Teklif isteği&quot; };
+export const Manufacturers = { name: &quot;Üreticiler&quot; };
+export const OrderProcess = { name: &quot;Sipariş süreci&quot; };
+export const Faq = { name: &quot;Sık sorulan sorular&quot; };
+export const Sellers = { name: &quot;Satıcılar&quot; };
+export const Directory = { name: &quot;Dizin&quot; };
+export const Places = { name: &quot;Ticaret merkezleri&quot; };
+export const PlannedServices = { name: &quot;Planlanan hizmetler&quot; };
+export const PaymentFlow = { name: &quot;Güvenli ödeme akışı&quot; };
+export const NewCustomers = { name: &quot;Yeni müşteri yolları&quot; };
+export const Reorder = { name: &quot;Yeniden sipariş&quot; };
+export const Tools = { name: &quot;Araçlar&quot; };
+export const TopicLibrary = { name: &quot;İçerik kütüphanesi&quot; };
+export const Closing = { name: &quot;Kapanış&quot; };
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Anasayfa } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Açılış</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Hero = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Büyük arama</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const HeroSearch = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Rakamlar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Stats = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bölüm çubuğu</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SectionIndex = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Neden iStoc</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Why = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kategoriler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Categories = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kategori süzgeci</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CategoryExplorer = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ürünler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Products = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Teklif isteği</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Quote = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Üreticiler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Manufacturers = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sipariş süreci</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OrderProcess = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sık sorulan sorular</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Faq = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Satıcılar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Sellers = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Dizin</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Directory = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ticaret merkezleri</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Places = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Planlanan hizmetler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PlannedServices = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Güvenli ödeme akışı</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PaymentFlow = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Yeni müşteri yolları</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const NewCustomers = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Yeniden sipariş</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Reorder = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Araçlar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Tools = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">İçerik kütüphanesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TopicLibrary = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kapanış</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Closing = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="bileşen-listesi"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Bileşenlistesi">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Bileşenlistesi</h2>
+      <div class="badges">
+        <label for="c-1-bile-en-listesi-err" class="badge err as-toggle">API error</label>
+        <label for="c-1-bile-en-listesi-info" class="badge info as-toggle">1 info</label>
+        <label for="c-1-bile-en-listesi-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/ComponentList.stories.tsx">bileşen-listesi · ./stories/ComponentList.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-1-bile-en-listesi-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-1-bile-en-listesi-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-1-bile-en-listesi-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/ComponentList.stories.tsx: (4:0)
+&gt; 4 | export default { title: &quot;Bileşen listesi&quot;, parameters: { plain: true } } satisfies Meta;
+    | ^
+
+./stories/ComponentList.stories.tsx:
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+import { ComponentList } from &quot;./ComponentList&quot;;
+
+export default { title: &quot;Bileşen listesi&quot;, parameters: { plain: true } } satisfies Meta;
+export const All = { name: &quot;Bütün bileşenler&quot;, render: () =&gt; &lt;ComponentList /&gt; };
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { ComponentList } from './ComponentList';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bütün bileşenler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const All = () =&gt; &lt;ComponentList /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="genux"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="GenUX">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> GenUX</h2>
+      <div class="badges">
+        <label for="c-2-genux-err" class="badge err as-toggle">API error</label>
+        <label for="c-2-genux-info" class="badge info as-toggle">1 info</label>
+        <label for="c-2-genux-stories" class="badge ok as-toggle">15 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/GenUX.stories.tsx">genux · ./stories/GenUX.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-2-genux-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-2-genux-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-2-genux-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/GenUX.stories.tsx: (8:0)
+&gt; 8 | export default { title: &quot;GenUX&quot;, id: &quot;genux&quot; } satisfies Meta;
+    | ^
+
+./stories/GenUX.stories.tsx:
+import {
+  GenUXAccordion, GenUXAlert, GenUXAutoComplete, GenUXBreadcrumb, GenUXButton, GenUXCard, GenUXFilterPanel, type GenUXFilterValue, GenUXIcon, GenUXIconButton,
+  GenUXInput, GenUXPagination, GenUXPill, GenUXSegmented, GenUXSelect, GenUXSlider, GenUXTabs, QuantityInput,
+} from &quot;@istoc/ui&quot;;
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+import { useState } from &quot;react&quot;;
+
+export default { title: &quot;GenUX&quot;, id: &quot;genux&quot; } satisfies Meta;
+
+export const Buttons = {
+  name: &quot;Düğmeler&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid gap-4&quot;&gt;
+      &lt;div className=&quot;flex flex-wrap items-center gap-3&quot;&gt;
+        &lt;GenUXButton width=&quot;content&quot; text=&quot;Teklif isteyin&quot; /&gt;
+        &lt;GenUXButton width=&quot;content&quot; fill=&quot;outline&quot; text=&quot;Sepete gidin&quot; /&gt;
+        &lt;GenUXButton width=&quot;content&quot; fill=&quot;text&quot; text=&quot;Temizleyin&quot; /&gt;
+        &lt;GenUXButton width=&quot;content&quot; text=&quot;Kapalı&quot; disabled /&gt;
+        &lt;GenUXIconButton icon=&quot;list&quot; aria-label=&quot;Menü&quot; /&gt;
+        &lt;GenUXIconButton icon=&quot;trash&quot; size=&quot;sm&quot; fill=&quot;text&quot; aria-label=&quot;Çıkarın&quot; /&gt;
+      &lt;/div&gt;
+      &lt;GenUXButton width=&quot;full&quot; text=&quot;Tam genişlik&quot; /&gt;
+    &lt;/div&gt;
+  ),
+};
+function Fields() {
+  const [text, setText] = useState(&quot;&quot;);
+  return (
+    &lt;div className=&quot;grid max-w-prose gap-4&quot;&gt;
+      &lt;GenUXInput aria-label=&quot;Boş alan&quot; placeholder=&quot;Ürün adını yazın&quot; /&gt;
+      &lt;GenUXInput aria-label=&quot;Dolu alan&quot; defaultValue=&quot;Saklama kabı&quot; /&gt;
+      &lt;GenUXInput aria-label=&quot;Hatalı alan&quot; defaultValue=&quot;Ab&quot; status=&quot;error&quot; /&gt;
+      &lt;GenUXInput aria-label=&quot;Kapalı alan&quot; defaultValue=&quot;Değiştirilemez&quot; disabled /&gt;
+      &lt;GenUXAutoComplete label=&quot;Ürün arayın&quot; placeholder=&quot;Ürün arayın&quot; value={text} onChange={setText} items={[]} /&gt;
+    &lt;/div&gt;
+  );
+}
+export const Inputs = { name: &quot;Yazı alanları&quot;, render: () =&gt; &lt;Fields /&gt; };
+export const Select = {
+  name: &quot;Açılır liste&quot;,
+  render: () =&gt; &lt;div className=&quot;max-w-60&quot;&gt;&lt;GenUXSelect aria-label=&quot;Sıralama&quot; defaultValue=&quot;onerilen&quot; options={[{ value: &quot;onerilen&quot;, label: &quot;Önerilen&quot; }, { value: &quot;tutar&quot;, label: &quot;En düşük tutar&quot; }, { value: &quot;ucuz&quot;, label: &quot;En ucuz&quot; }, { value: &quot;pahali&quot;, label: &quot;En pahalı&quot; }, { value: &quot;adet&quot;, label: &quot;En az adet&quot; }]} /&gt;&lt;/div&gt;,
+};
+function Amount() {
+  const [value, setValue] = useState(48);
+  return &lt;QuantityInput label=&quot;Saklama kabı adedi&quot; value={value} min={24} step={24} onChange={setValue} /&gt;;
+}
+export const Quantity = { name: &quot;Adet alanı&quot;, render: () =&gt; &lt;Amount /&gt; };
+export const Slider = { name: &quot;Kaydırıcı&quot;, render: () =&gt; &lt;div className=&quot;grid max-w-prose gap-8 py-4&quot;&gt;&lt;GenUXSlider defaultValue={40} ariaLabelForHandle=&quot;Bütçe&quot; /&gt;&lt;GenUXSlider range defaultValue={[20, 70]} ariaLabelForHandle={[&quot;En az&quot;, &quot;En çok&quot;]} /&gt;&lt;/div&gt; };
+function Filters() {
+  const [value, setValue] = useState&lt;GenUXFilterValue&gt;({ marka: [&quot;a&quot;], tur: [&quot;uretici&quot;] });
+  return (
+    &lt;div className=&quot;max-w-80&quot;&gt;
+      &lt;GenUXFilterPanel
+        value={value}
+        onChange={setValue}
+        onClear={() =&gt; setValue({})}
+        sections={[
+          { id: &quot;fiyat&quot;, label: &quot;Birim fiyat&quot;, kind: &quot;range&quot;, min: 0, max: 500, unit: &quot;₺&quot; },
+          { id: &quot;marka&quot;, label: &quot;Marka&quot;, kind: &quot;checks&quot;, options: [{ id: &quot;a&quot;, label: &quot;Örnek Plastik&quot;, count: 12 }, { id: &quot;b&quot;, label: &quot;Deneme Cam&quot;, count: 8 }, { id: &quot;c&quot;, label: &quot;Boş marka&quot;, count: 0, disabled: true }] },
+          { id: &quot;tur&quot;, label: &quot;Üretici türü&quot;, kind: &quot;radio&quot;, options: [{ id: &quot;uretici&quot;, label: &quot;Üretici&quot;, count: 15 }, { id: &quot;toptanci&quot;, label: &quot;Toptancı&quot;, count: 5 }] },
+        ]}
+      /&gt;
+    &lt;/div&gt;
+  );
+}
+export const FilterControls = { name: &quot;Onay kutusu ve radyo&quot;, render: () =&gt; &lt;Filters /&gt; };
+export const Segmented = { name: &quot;Bölmeli seçim&quot;, render: () =&gt; &lt;GenUXSegmented aria-label=&quot;Görünüm&quot; defaultValue=&quot;Kartlar&quot; options={[&quot;Kartlar&quot;, &quot;Sipariş listesi&quot;]} /&gt; };
+export const Tabs = {
+  name: &quot;Sekmeler&quot;,
+  render: () =&gt; &lt;GenUXTabs label=&quot;Ürün bilgisi&quot; items={[{ key: &quot;aciklama&quot;, label: &quot;Açıklama&quot;, children: &quot;Ürünün açıklaması.&quot; }, { key: &quot;sartlar&quot;, label: &quot;Sipariş şartları&quot;, children: &quot;En az adet ve teslim süresi.&quot; }]} /&gt;,
+};
+export const Accordion = {
+  name: &quot;Açılır başlıklar&quot;,
+  render: () =&gt; &lt;GenUXAccordion defaultActiveKey=&quot;1&quot; items={[{ key: &quot;1&quot;, label: &quot;En az kaç adet alabilirim?&quot;, children: &quot;Her ürünün en az adedi kartında yazar.&quot; }, { key: &quot;2&quot;, label: &quot;Fiyatlara KDV dahil mi?&quot;, children: &quot;Evet, fiyatlara KDV dahildir.&quot; }]} /&gt;,
+};
+export const Card = { name: &quot;Kart&quot;, render: () =&gt; &lt;div className=&quot;max-w-80&quot;&gt;&lt;GenUXCard title=&quot;Örnek Plastik&quot;&gt;Saklama kabı ve mutfak gereçleri üreticisi.&lt;/GenUXCard&gt;&lt;/div&gt; };
+export const Pills = { name: &quot;Etiketler&quot;, render: () =&gt; &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;&lt;GenUXPill&gt;Üretici&lt;/GenUXPill&gt;&lt;GenUXPill&gt;3 iş günü&lt;/GenUXPill&gt;&lt;GenUXPill&gt;KDV dahil&lt;/GenUXPill&gt;&lt;/div&gt; };
+export const Alert = {
+  name: &quot;Bildirim&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid max-w-prose gap-3&quot;&gt;
+      {([&quot;info&quot;, &quot;success&quot;, &quot;warning&quot;, &quot;error&quot;] as const).map((status) =&gt; &lt;GenUXAlert key={status} status={status} title={{ info: &quot;Ürün çıkarıldı&quot;, success: &quot;İsteğiniz gönderildi&quot;, warning: &quot;Adet en azın altında&quot;, error: &quot;Gönderilemedi&quot; }[status]} description=&quot;Ayrıntı burada yazar.&quot; /&gt;)}
+    &lt;/div&gt;
+  ),
+};
+export const Breadcrumb = { name: &quot;Sayfa yolu&quot;, render: () =&gt; &lt;GenUXBreadcrumb label=&quot;Bulunduğunuz yer&quot; items={[{ key: &quot;ana&quot;, label: &quot;Ana sayfa&quot;, href: &quot;#&quot; }, { key: &quot;ev&quot;, label: &quot;Ev ve Mutfak Gereçleri&quot;, href: &quot;#&quot; }, { key: &quot;kap&quot;, label: &quot;Saklama Kapları&quot; }]} /&gt; };
+function Pages({ first, total = 435 }: { first: number; total?: number }) {
+  const [page, setPage] = useState(first);
+  return &lt;GenUXPagination label={`Ürün sayfaları, ${first}. sayfadan`} showSizeChanger={false} showQuickJumper={false} buttonType=&quot;text&quot; current={page} total={total} pageSize={24} onChange={setPage} /&gt;;
+}
+export const Pagination = {
+  name: &quot;Sayfalama&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid gap-8&quot;&gt;
+      {[[&quot;İlk sayfa&quot;, 1], [&quot;Ortadaki sayfa&quot;, 10], [&quot;Son sayfa&quot;, 19], [&quot;Az sayfa&quot;, 2, 70]].map(([title, first, total]) =&gt; (
+        &lt;section key={title} className=&quot;grid gap-3&quot;&gt;
+          &lt;h2 className=&quot;text-small font-semibold&quot;&gt;{title}&lt;/h2&gt;
+          &lt;Pages first={Number(first)} total={total ? Number(total) : undefined} /&gt;
+        &lt;/section&gt;
+      ))}
+    &lt;/div&gt;
+  ),
+};
+export const Icons = {
+  name: &quot;Simgeler&quot;,
+  render: () =&gt; &lt;div className=&quot;flex flex-wrap gap-4 text-h4&quot;&gt;{[&quot;house&quot;, &quot;list&quot;, &quot;user&quot;, &quot;bell&quot;, &quot;trash&quot;, &quot;check&quot;, &quot;lock-simple&quot;, &quot;file-text&quot;, &quot;headset&quot;, &quot;squares-four&quot;, &quot;chart-bar&quot;, &quot;caret-down&quot;].map((name) =&gt; &lt;GenUXIcon key={name} name={name} /&gt;)}&lt;/div&gt;,
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+  GenUXAccordion,
+  GenUXAlert,
+  GenUXAutoComplete,
+  GenUXBreadcrumb,
+  GenUXButton,
+  GenUXCard,
+  GenUXFilterPanel,
+  GenUXIcon,
+  GenUXIconButton,
+  GenUXInput,
+  GenUXPagination,
+  GenUXPill,
+  GenUXSegmented,
+  GenUXSelect,
+  GenUXSlider,
+  GenUXTabs,
+  QuantityInput,
+} from '@istoc/ui';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Düğmeler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Buttons = () =&gt; (
+  &lt;div className=&quot;grid gap-4&quot;&gt;
+    &lt;div className=&quot;flex flex-wrap items-center gap-3&quot;&gt;
+      &lt;GenUXButton width=&quot;content&quot; text=&quot;Teklif isteyin&quot; /&gt;
+      &lt;GenUXButton width=&quot;content&quot; fill=&quot;outline&quot; text=&quot;Sepete gidin&quot; /&gt;
+      &lt;GenUXButton width=&quot;content&quot; fill=&quot;text&quot; text=&quot;Temizleyin&quot; /&gt;
+      &lt;GenUXButton width=&quot;content&quot; text=&quot;Kapalı&quot; disabled /&gt;
+      &lt;GenUXIconButton icon=&quot;list&quot; aria-label=&quot;Menü&quot; /&gt;
+      &lt;GenUXIconButton icon=&quot;trash&quot; size=&quot;sm&quot; fill=&quot;text&quot; aria-label=&quot;Çıkarın&quot; /&gt;
+    &lt;/div&gt;
+    &lt;GenUXButton width=&quot;full&quot; text=&quot;Tam genişlik&quot; /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Yazı alanları</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Inputs = () =&gt; &lt;Fields /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Açılır liste</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Select = () =&gt; &lt;div className=&quot;max-w-60&quot;&gt;&lt;GenUXSelect aria-label=&quot;Sıralama&quot; defaultValue=&quot;onerilen&quot; options={[{ value: &quot;onerilen&quot;, label: &quot;Önerilen&quot; }, { value: &quot;tutar&quot;, label: &quot;En düşük tutar&quot; }, { value: &quot;ucuz&quot;, label: &quot;En ucuz&quot; }, { value: &quot;pahali&quot;, label: &quot;En pahalı&quot; }, { value: &quot;adet&quot;, label: &quot;En az adet&quot; }]} /&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Adet alanı</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Quantity = () =&gt; &lt;Amount /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kaydırıcı</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Slider = () =&gt; &lt;div className=&quot;grid max-w-prose gap-8 py-4&quot;&gt;&lt;GenUXSlider defaultValue={40} ariaLabelForHandle=&quot;Bütçe&quot; /&gt;&lt;GenUXSlider range defaultValue={[20, 70]} ariaLabelForHandle={[&quot;En az&quot;, &quot;En çok&quot;]} /&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Onay kutusu ve radyo</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FilterControls = () =&gt; &lt;Filters /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bölmeli seçim</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Segmented = () =&gt; &lt;GenUXSegmented aria-label=&quot;Görünüm&quot; defaultValue=&quot;Kartlar&quot; options={[&quot;Kartlar&quot;, &quot;Sipariş listesi&quot;]} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sekmeler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Tabs = () =&gt; &lt;GenUXTabs label=&quot;Ürün bilgisi&quot; items={[{ key: &quot;aciklama&quot;, label: &quot;Açıklama&quot;, children: &quot;Ürünün açıklaması.&quot; }, { key: &quot;sartlar&quot;, label: &quot;Sipariş şartları&quot;, children: &quot;En az adet ve teslim süresi.&quot; }]} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Açılır başlıklar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Accordion = () =&gt; &lt;GenUXAccordion defaultActiveKey=&quot;1&quot; items={[{ key: &quot;1&quot;, label: &quot;En az kaç adet alabilirim?&quot;, children: &quot;Her ürünün en az adedi kartında yazar.&quot; }, { key: &quot;2&quot;, label: &quot;Fiyatlara KDV dahil mi?&quot;, children: &quot;Evet, fiyatlara KDV dahildir.&quot; }]} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kart</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Card = () =&gt; &lt;div className=&quot;max-w-80&quot;&gt;&lt;GenUXCard title=&quot;Örnek Plastik&quot;&gt;Saklama kabı ve mutfak gereçleri üreticisi.&lt;/GenUXCard&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Etiketler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Pills = () =&gt; &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;&lt;GenUXPill&gt;Üretici&lt;/GenUXPill&gt;&lt;GenUXPill&gt;3 iş günü&lt;/GenUXPill&gt;&lt;GenUXPill&gt;KDV dahil&lt;/GenUXPill&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bildirim</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Alert = () =&gt; (
+  &lt;div className=&quot;grid max-w-prose gap-3&quot;&gt;
+    {([&quot;info&quot;, &quot;success&quot;, &quot;warning&quot;, &quot;error&quot;] as const).map((status) =&gt; &lt;GenUXAlert key={status} status={status} title={{ info: &quot;Ürün çıkarıldı&quot;, success: &quot;İsteğiniz gönderildi&quot;, warning: &quot;Adet en azın altında&quot;, error: &quot;Gönderilemedi&quot; }[status]} description=&quot;Ayrıntı burada yazar.&quot; /&gt;)}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sayfa yolu</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Breadcrumb = () =&gt; &lt;GenUXBreadcrumb label=&quot;Bulunduğunuz yer&quot; items={[{ key: &quot;ana&quot;, label: &quot;Ana sayfa&quot;, href: &quot;#&quot; }, { key: &quot;ev&quot;, label: &quot;Ev ve Mutfak Gereçleri&quot;, href: &quot;#&quot; }, { key: &quot;kap&quot;, label: &quot;Saklama Kapları&quot; }]} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sayfalama</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Pagination = () =&gt; (
+  &lt;div className=&quot;grid gap-8&quot;&gt;
+    {[[&quot;İlk sayfa&quot;, 1], [&quot;Ortadaki sayfa&quot;, 10], [&quot;Son sayfa&quot;, 19], [&quot;Az sayfa&quot;, 2, 70]].map(([title, first, total]) =&gt; (
+      &lt;section key={title} className=&quot;grid gap-3&quot;&gt;
+        &lt;h2 className=&quot;text-small font-semibold&quot;&gt;{title}&lt;/h2&gt;
+        &lt;Pages first={Number(first)} total={total ? Number(total) : undefined} /&gt;
+      &lt;/section&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Simgeler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Icons = () =&gt; &lt;div className=&quot;flex flex-wrap gap-4 text-h4&quot;&gt;{[&quot;house&quot;, &quot;list&quot;, &quot;user&quot;, &quot;bell&quot;, &quot;trash&quot;, &quot;check&quot;, &quot;lock-simple&quot;, &quot;file-text&quot;, &quot;headset&quot;, &quot;squares-four&quot;, &quot;chart-bar&quot;, &quot;caret-down&quot;].map((name) =&gt; &lt;GenUXIcon key={name} name={name} /&gt;)}&lt;/div&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="ortak"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Ortak">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Ortak</h2>
+      <div class="badges">
+        <label for="c-3-ortak-err" class="badge err as-toggle">API error</label>
+        <label for="c-3-ortak-info" class="badge info as-toggle">1 info</label>
+        <label for="c-3-ortak-stories" class="badge ok as-toggle">15 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Shared.stories.tsx">ortak · ./stories/Shared.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-3-ortak-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-3-ortak-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-3-ortak-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Shared.stories.tsx: (28:0)
+&gt; 28 | export default { title: &quot;Ortak&quot;, id: &quot;ortak&quot; } satisfies Meta;
+     | ^
+
+./stories/Shared.stories.tsx:
+import type { ProductItem } from &quot;@istoc/contracts&quot;;
+import { GenUXButton, UiProvider } from &quot;@istoc/ui&quot;;
+import { CloseOutlined, RightOutlined } from &quot;@istoc/ui/icons&quot;;
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+import { type ReactNode, useState } from &quot;react&quot;;
+import { ActionLinks } from &quot;@/shared/components/ActionLinks&quot;;
+import { CartLines } from &quot;@/shared/components/CartLines&quot;;
+import { CartSummary } from &quot;@/shared/components/CartSummary&quot;;
+import { CategoryIcon } from &quot;@/shared/components/CategoryIcon&quot;;
+import { CategoryRow } from &quot;@/shared/components/CategoryRow&quot;;
+import { Checklist as ChecklistBlock } from &quot;@/shared/components/Checklist&quot;;
+import { Facts as FactsBlock, ProductFacts } from &quot;@/shared/components/Facts&quot;;
+import { FilterTabs as FilterTabsBlock } from &quot;@/shared/components/FilterTabs&quot;;
+import { Money as MoneyBlock } from &quot;@/shared/components/Money&quot;;
+import { PanelButton as PanelButtonBlock } from &quot;@/shared/components/PanelButton&quot;;
+import { Photo as PhotoBlock } from &quot;@/shared/components/Photo&quot;;
+import { QueryError } from &quot;@/shared/components/QueryError&quot;;
+import { SectionSkeleton as SectionSkeletonBlock } from &quot;@/shared/components/SectionSkeleton&quot;;
+import { SellerLink } from &quot;@/shared/components/SellerLink&quot;;
+import { StatusBlock } from &quot;@/shared/components/StatusBlock&quot;;
+import { StepList as StepListBlock } from &quot;@/shared/components/StepList&quot;;
+import { TextLink } from &quot;@/shared/components/TextLink&quot;;
+import { TopicIcon } from &quot;@/shared/components/TopicIcon&quot;;
+import { UndoNotice } from &quot;@/shared/components/UndoNotice&quot;;
+import { VerifiedBadge } from &quot;@/shared/components/VerifiedBadge&quot;;
+import { cartState, toCart } from &quot;@/shared/state/cart&quot;;
+
+export default { title: &quot;Ortak&quot;, id: &quot;ortak&quot; } satisfies Meta;
+
+const product = (name: string, image: string, price: number, minimum: number): ProductItem =&gt; ({
+  name, image, price, minimum, priceExVat: price / 1.2, href: &quot;#&quot;, group: &quot;mutfak&quot;, categoryId: &quot;&quot;, seller: &quot;Örnek Plastik&quot;, sellerHref: &quot;#&quot;, verified: true, facts: [{ label: &quot;Teslim&quot;, value: &quot;3 iş günü&quot; }],
+});
+const products = [product(&quot;Saklama kabı, 3 parça&quot;, &quot;/istoc-web-demo/bilesenler/liste/LST-00526.webp&quot;, 42.5, 120), product(&quot;Banyo taburesi&quot;, &quot;/istoc-web-demo/bilesenler/liste/LST-00530.webp&quot;, 118, 24)];
+const cart = toCart(products, {});
+
+export const ActionLinksStory = {
+  name: &quot;Eylem bağlantıları&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid gap-6&quot;&gt;
+      &lt;ActionLinks fill=&quot;solid&quot; links={[{ label: &quot;Ürünlere bakın&quot;, href: &quot;#&quot; }, { label: &quot;Bütün kategoriler&quot;, href: &quot;#&quot; }]} /&gt;
+      &lt;ActionLinks links={[{ label: &quot;Teklif isteyin&quot;, href: &quot;#&quot; }, { label: &quot;Nasıl çalışır&quot;, href: &quot;#&quot; }]} /&gt;
+      &lt;TextLink href=&quot;#&quot;&gt;Tümünü görün&lt;/TextLink&gt;
+    &lt;/div&gt;
+  ),
+};
+function Turning() {
+  const [quantity, setQuantity] = useState(120);
+  return (
+    &lt;div className=&quot;flex flex-wrap items-center gap-6&quot;&gt;
+      &lt;MoneyBlock amount={42.5} quantity={quantity} rolling size=&quot;large&quot; /&gt;
+      &lt;GenUXButton width=&quot;content&quot; fill=&quot;outline&quot; text=&quot;Adedi artırın&quot; onClick={() =&gt; setQuantity(quantity + 24)} /&gt;
+    &lt;/div&gt;
+  );
+}
+export const Money = {
+  name: &quot;Tutar&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid gap-6&quot;&gt;
+      &lt;div className=&quot;flex flex-wrap items-baseline gap-6&quot;&gt;&lt;MoneyBlock amount={42.5} size=&quot;small&quot; /&gt;&lt;MoneyBlock amount={42.5} /&gt;&lt;MoneyBlock amount={5100} size=&quot;large&quot; /&gt;&lt;/div&gt;
+      &lt;Turning /&gt;
+    &lt;/div&gt;
+  ),
+};
+export const Photo = {
+  name: &quot;Görsel ve yer tutucu&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;flex flex-wrap gap-4&quot;&gt;
+      &lt;PhotoBlock src=&quot;/istoc-web-demo/bilesenler/liste/LST-00526.webp&quot; alt=&quot;Saklama kabı&quot; width={240} height={240} className=&quot;product-photo size-40&quot; /&gt;
+      &lt;PhotoBlock alt=&quot;&quot; width={240} height={240} className=&quot;product-photo size-40&quot; /&gt;
+      &lt;PhotoBlock alt=&quot;&quot; width={64} height={64} className=&quot;product-photo size-16&quot; /&gt;
+    &lt;/div&gt;
+  ),
+};
+const node = (id: string, name: string, productCount: number) =&gt; ({ id, slug: id, name, parentId: null, productCount });
+export const CategoryRowStory = {
+  name: &quot;Kategori satırı&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid max-w-prose gap-2&quot;&gt;
+      &lt;CategoryRow node={node(&quot;ev-ve-mutfak-gerecleri&quot;, &quot;Ev ve Mutfak Gereçleri&quot;, 4210)}&gt;4.210&lt;/CategoryRow&gt;
+      &lt;CategoryRow node={node(&quot;temizlik-ve-hijyen-urunleri&quot;, &quot;Temizlik ve Hijyen Ürünleri&quot;, 860)}&gt;860&lt;/CategoryRow&gt;
+      &lt;div className=&quot;flex gap-3&quot;&gt;{[&quot;ev-ve-mutfak-gerecleri&quot;, &quot;mobilya&quot;, &quot;hirdavat&quot;, &quot;otomotiv&quot;].map((slug) =&gt; &lt;CategoryIcon key={slug} slug={slug} /&gt;)}&lt;/div&gt;
+    &lt;/div&gt;
+  ),
+};
+export const VerifiedSeller = {
+  name: &quot;Doğrulanmış satıcı&quot;,
+  render: () =&gt; &lt;p className=&quot;flex items-center gap-1.5&quot;&gt;&lt;SellerLink name=&quot;Örnek Plastik&quot; href=&quot;#&quot; /&gt;&lt;VerifiedBadge /&gt;&lt;/p&gt;,
+};
+export const Facts = {
+  name: &quot;Bilgi satırları&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid max-w-prose gap-6&quot;&gt;
+      &lt;FactsBlock items={[{ label: &quot;Kuruluş&quot;, value: &quot;1998&quot; }, { label: &quot;Üretim yeri&quot;, value: &quot;İstanbul&quot; }]} /&gt;
+      {products[0] &amp;&amp; &lt;ProductFacts product={products[0]} /&gt;}
+    &lt;/div&gt;
+  ),
+};
+const steps = [{ title: &quot;Teklif isteyin&quot;, text: &quot;Ürünü ve adedi yazın.&quot; }, { title: &quot;Karşılaştırın&quot;, text: &quot;Gelen fiyatlara bakın.&quot; }, { title: &quot;Sipariş verin&quot;, text: &quot;Şartlar kayda geçer.&quot; }];
+export const StepList = { name: &quot;Adımlar&quot;, render: () =&gt; &lt;div className=&quot;grid gap-10&quot;&gt;&lt;StepListBlock steps={steps} /&gt;&lt;StepListBlock horizontal steps={steps} /&gt;&lt;/div&gt; };
+export const Checklist = { name: &quot;Madde listesi&quot;, render: () =&gt; &lt;ChecklistBlock items={[&quot;Vergi kaydı doğrulandı&quot;, &quot;Mağaza adresi doğrulandı&quot;, &quot;Banka hesabı doğrulandı&quot;]} /&gt; };
+export const TopicIcons = {
+  name: &quot;Konu simgeleri&quot;,
+  render: () =&gt; &lt;div className=&quot;flex flex-wrap gap-3&quot;&gt;{([&quot;place&quot;, &quot;verified&quot;, &quot;price&quot;, &quot;payment&quot;, &quot;record&quot;, &quot;support&quot;, &quot;commission&quot;, &quot;direct&quot;, &quot;time&quot;, &quot;tools&quot;, &quot;request&quot;, &quot;library&quot;] as const).map((topic) =&gt; &lt;TopicIcon key={topic} topic={topic} /&gt;)}&lt;/div&gt;,
+};
+const filters = [{ id: &quot;hepsi&quot;, label: &quot;Hepsi&quot; }, { id: &quot;mutfak&quot;, label: &quot;Mutfak&quot; }, { id: &quot;saklama&quot;, label: &quot;Saklama&quot; }, { id: &quot;temizlik&quot;, label: &quot;Temizlik&quot; }];
+function Tabs() {
+  const [value, setValue] = useState(&quot;hepsi&quot;);
+  return &lt;FilterTabsBlock label=&quot;Ürün grubu&quot; filters={filters} value={value} onChange={setValue} count={(id) =&gt; (id === &quot;hepsi&quot; ? 24 : 8)}&gt;&lt;p className=&quot;py-4&quot;&gt;Seçilen grup: {filters.find(({ id }) =&gt; id === value)?.label}&lt;/p&gt;&lt;/FilterTabsBlock&gt;;
+}
+export const FilterTabs = { name: &quot;Süzgeç sekmeleri&quot;, render: () =&gt; &lt;Tabs /&gt; };
+
+function WithCart({ children }: { children: ReactNode }) {
+  useState(() =&gt; cartState.set(cart));
+  return &lt;div className=&quot;grid max-w-prose gap-4&quot;&gt;{children}&lt;/div&gt;;
+}
+function Lines() {
+  return &lt;&gt;&lt;CartLines lines={Object.entries(cartState.use())} /&gt;&lt;UndoNotice /&gt;&lt;/&gt;;
+}
+export const CartLinesStory = { name: &quot;Sepet satırları&quot;, render: () =&gt; &lt;WithCart&gt;&lt;Lines /&gt;&lt;/WithCart&gt; };
+export const CartSummaryStory = { name: &quot;Sepet özeti&quot;, render: () =&gt; &lt;WithCart&gt;&lt;CartSummary example={cart} /&gt;&lt;/WithCart&gt; };
+export const PanelButton = {
+  name: &quot;Çekmece düğmesi&quot;,
+  render: () =&gt; &lt;div className=&quot;flex gap-3&quot;&gt;&lt;PanelButtonBlock label=&quot;Kapatın&quot; icon={&lt;CloseOutlined /&gt;} onClick={() =&gt; {}} /&gt;&lt;PanelButtonBlock label=&quot;Geri dönün&quot; icon={&lt;RightOutlined rotate={180} /&gt;} onClick={() =&gt; {}} /&gt;&lt;/div&gt;,
+};
+export const Status = {
+  name: &quot;Boş ve hatalı durum&quot;,
+  render: () =&gt; &lt;UiProvider&gt;&lt;div className=&quot;grid gap-10&quot;&gt;&lt;StatusBlock kind=&quot;empty&quot; title=&quot;Henüz ürün yok&quot; description=&quot;Yeni ürünler eklenince burada görünür.&quot; actionLabel=&quot;Anasayfaya dönün&quot; /&gt;&lt;QueryError retry={() =&gt; {}} /&gt;&lt;/div&gt;&lt;/UiProvider&gt;,
+};
+export const SectionSkeleton = { name: &quot;Yükleniyor iskeleti&quot;, render: () =&gt; &lt;div className=&quot;max-w-prose&quot;&gt;&lt;SectionSkeletonBlock rows={3} /&gt;&lt;/div&gt; };
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { ActionLinks } from '@/shared/components/ActionLinks';
+import { CartLines } from '@/shared/components/CartLines';
+import { CartSummary } from '@/shared/components/CartSummary';
+import { CategoryIcon } from '@/shared/components/CategoryIcon';
+import { CategoryRow } from '@/shared/components/CategoryRow';
+import { Checklist as ChecklistBlock } from '@/shared/components/Checklist';
+import { CloseOutlined, RightOutlined } from '@istoc/ui/icons';
+import { Facts as FactsBlock, ProductFacts } from '@/shared/components/Facts';
+import { FilterTabs as FilterTabsBlock } from '@/shared/components/FilterTabs';
+import { GenUXButton, UiProvider } from '@istoc/ui';
+import { Money as MoneyBlock } from '@/shared/components/Money';
+import { PanelButton as PanelButtonBlock } from '@/shared/components/PanelButton';
+import { Photo as PhotoBlock } from '@/shared/components/Photo';
+import { QueryError } from '@/shared/components/QueryError';
+import { SectionSkeleton as SectionSkeletonBlock } from '@/shared/components/SectionSkeleton';
+import { SellerLink } from '@/shared/components/SellerLink';
+import { StatusBlock } from '@/shared/components/StatusBlock';
+import { StepList as StepListBlock } from '@/shared/components/StepList';
+import { TextLink } from '@/shared/components/TextLink';
+import { TopicIcon } from '@/shared/components/TopicIcon';
+import { UndoNotice } from '@/shared/components/UndoNotice';
+import { VerifiedBadge } from '@/shared/components/VerifiedBadge';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Eylem bağlantıları</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ActionLinksStory = () =&gt; (
+  &lt;div className=&quot;grid gap-6&quot;&gt;
+    &lt;ActionLinks fill=&quot;solid&quot; links={[{ label: &quot;Ürünlere bakın&quot;, href: &quot;#&quot; }, { label: &quot;Bütün kategoriler&quot;, href: &quot;#&quot; }]} /&gt;
+    &lt;ActionLinks links={[{ label: &quot;Teklif isteyin&quot;, href: &quot;#&quot; }, { label: &quot;Nasıl çalışır&quot;, href: &quot;#&quot; }]} /&gt;
+    &lt;TextLink href=&quot;#&quot;&gt;Tümünü görün&lt;/TextLink&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Tutar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Money = () =&gt; (
+  &lt;div className=&quot;grid gap-6&quot;&gt;
+    &lt;div className=&quot;flex flex-wrap items-baseline gap-6&quot;&gt;&lt;MoneyBlock amount={42.5} size=&quot;small&quot; /&gt;&lt;MoneyBlock amount={42.5} /&gt;&lt;MoneyBlock amount={5100} size=&quot;large&quot; /&gt;&lt;/div&gt;
+    &lt;Turning /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Görsel ve yer tutucu</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Photo = () =&gt; (
+  &lt;div className=&quot;flex flex-wrap gap-4&quot;&gt;
+    &lt;PhotoBlock src=&quot;/istoc-web-demo/bilesenler/liste/LST-00526.webp&quot; alt=&quot;Saklama kabı&quot; width={240} height={240} className=&quot;product-photo size-40&quot; /&gt;
+    &lt;PhotoBlock alt=&quot;&quot; width={240} height={240} className=&quot;product-photo size-40&quot; /&gt;
+    &lt;PhotoBlock alt=&quot;&quot; width={64} height={64} className=&quot;product-photo size-16&quot; /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kategori satırı</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CategoryRowStory = () =&gt; (
+  &lt;div className=&quot;grid max-w-prose gap-2&quot;&gt;
+    &lt;CategoryRow node={node(&quot;ev-ve-mutfak-gerecleri&quot;, &quot;Ev ve Mutfak Gereçleri&quot;, 4210)}&gt;4.210&lt;/CategoryRow&gt;
+    &lt;CategoryRow node={node(&quot;temizlik-ve-hijyen-urunleri&quot;, &quot;Temizlik ve Hijyen Ürünleri&quot;, 860)}&gt;860&lt;/CategoryRow&gt;
+    &lt;div className=&quot;flex gap-3&quot;&gt;{[&quot;ev-ve-mutfak-gerecleri&quot;, &quot;mobilya&quot;, &quot;hirdavat&quot;, &quot;otomotiv&quot;].map((slug) =&gt; &lt;CategoryIcon key={slug} slug={slug} /&gt;)}&lt;/div&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Doğrulanmış satıcı</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const VerifiedSeller = () =&gt; &lt;p className=&quot;flex items-center gap-1.5&quot;&gt;&lt;SellerLink name=&quot;Örnek Plastik&quot; href=&quot;#&quot; /&gt;&lt;VerifiedBadge /&gt;&lt;/p&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bilgi satırları</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Facts = () =&gt; (
+  &lt;div className=&quot;grid max-w-prose gap-6&quot;&gt;
+    &lt;FactsBlock items={[{ label: &quot;Kuruluş&quot;, value: &quot;1998&quot; }, { label: &quot;Üretim yeri&quot;, value: &quot;İstanbul&quot; }]} /&gt;
+    {products[0] &amp;&amp; &lt;ProductFacts product={products[0]} /&gt;}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Adımlar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const StepList = () =&gt; &lt;div className=&quot;grid gap-10&quot;&gt;&lt;StepListBlock steps={steps} /&gt;&lt;StepListBlock horizontal steps={steps} /&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Madde listesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Checklist = () =&gt; &lt;ChecklistBlock items={[&quot;Vergi kaydı doğrulandı&quot;, &quot;Mağaza adresi doğrulandı&quot;, &quot;Banka hesabı doğrulandı&quot;]} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Konu simgeleri</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TopicIcons = () =&gt; &lt;div className=&quot;flex flex-wrap gap-3&quot;&gt;{([&quot;place&quot;, &quot;verified&quot;, &quot;price&quot;, &quot;payment&quot;, &quot;record&quot;, &quot;support&quot;, &quot;commission&quot;, &quot;direct&quot;, &quot;time&quot;, &quot;tools&quot;, &quot;request&quot;, &quot;library&quot;] as const).map((topic) =&gt; &lt;TopicIcon key={topic} topic={topic} /&gt;)}&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Süzgeç sekmeleri</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FilterTabs = () =&gt; &lt;Tabs /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sepet satırları</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CartLinesStory = () =&gt; &lt;WithCart&gt;&lt;Lines /&gt;&lt;/WithCart&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sepet özeti</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CartSummaryStory = () =&gt; &lt;WithCart&gt;&lt;CartSummary example={cart} /&gt;&lt;/WithCart&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Çekmece düğmesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PanelButton = () =&gt; &lt;div className=&quot;flex gap-3&quot;&gt;&lt;PanelButtonBlock label=&quot;Kapatın&quot; icon={&lt;CloseOutlined /&gt;} onClick={() =&gt; {}} /&gt;&lt;PanelButtonBlock label=&quot;Geri dönün&quot; icon={&lt;RightOutlined rotate={180} /&gt;} onClick={() =&gt; {}} /&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Boş ve hatalı durum</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Status = () =&gt; &lt;UiProvider&gt;&lt;div className=&quot;grid gap-10&quot;&gt;&lt;StatusBlock kind=&quot;empty&quot; title=&quot;Henüz ürün yok&quot; description=&quot;Yeni ürünler eklenince burada görünür.&quot; actionLabel=&quot;Anasayfaya dönün&quot; /&gt;&lt;QueryError retry={() =&gt; {}} /&gt;&lt;/div&gt;&lt;/UiProvider&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Yükleniyor iskeleti</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SectionSkeleton = () =&gt; &lt;div className=&quot;max-w-prose&quot;&gt;&lt;SectionSkeletonBlock rows={3} /&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="sayfa"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Sayfalar">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Sayfalar</h2>
+      <div class="badges">
+        <label for="c-4-sayfa-err" class="badge err as-toggle">API error</label>
+        <label for="c-4-sayfa-info" class="badge info as-toggle">1 info</label>
+        <label for="c-4-sayfa-stories" class="badge ok as-toggle">3 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Pages.stories.tsx">sayfa · ./stories/Pages.stories.tsx</div>
+    
+    <div class="hint">Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-4-sayfa-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-4-sayfa-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-4-sayfa-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Pages.stories.tsx: (4:0)
+&gt; 4 | export default { title: &quot;Sayfalar&quot;, id: &quot;sayfa&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+    | ^
+
+./stories/Pages.stories.tsx:
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+
+/** Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır. */
+export default { title: &quot;Sayfalar&quot;, id: &quot;sayfa&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+export const HomePage = { name: &quot;Anasayfa&quot; };
+export const ListingPage = { name: &quot;Ürün listesi&quot; };
+export const NotFoundPage = { name: &quot;Bulunamayan sayfa&quot; };
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Sayfalar } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Anasayfa</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const HomePage = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ürün listesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ListingPage = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bulunamayan sayfa</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const NotFoundPage = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="yapi"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Sayfayapısı">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Sayfayapısı</h2>
+      <div class="badges">
+        <label for="c-5-yapi-err" class="badge err as-toggle">API error</label>
+        <label for="c-5-yapi-info" class="badge info as-toggle">1 info</label>
+        <label for="c-5-yapi-stories" class="badge ok as-toggle">9 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Shell.stories.tsx">yapi · ./stories/Shell.stories.tsx</div>
+    
+    <div class="hint">Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-5-yapi-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-5-yapi-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-5-yapi-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Shell.stories.tsx: (4:0)
+&gt; 4 | export default { title: &quot;Sayfa yapısı&quot;, id: &quot;yapi&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+    | ^
+
+./stories/Shell.stories.tsx:
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+
+/** Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır. */
+export default { title: &quot;Sayfa yapısı&quot;, id: &quot;yapi&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+export const SiteHeader = { name: &quot;Üst başlık&quot; };
+export const CategoryMenu = { name: &quot;Kategori menüsü&quot; };
+export const CurrencyMenu = { name: &quot;Para birimi menüsü&quot; };
+export const MobileMenu = { name: &quot;Telefon menüsü&quot; };
+export const CartDrawer = { name: &quot;Sepet çekmecesi&quot; };
+export const CartBar = { name: &quot;Sepet çubuğu&quot; };
+export const BottomBar = { name: &quot;Alt menü&quot; };
+export const QuickAccess = { name: &quot;Hızlı erişim düğmesi&quot; };
+export const SiteFooter = { name: &quot;Alt bilgi&quot; };
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Sayfayapısı } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Üst başlık</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SiteHeader = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kategori menüsü</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CategoryMenu = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Para birimi menüsü</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CurrencyMenu = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Telefon menüsü</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const MobileMenu = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sepet çekmecesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CartDrawer = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sepet çubuğu</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CartBar = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Alt menü</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BottomBar = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Hızlı erişim düğmesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const QuickAccess = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Alt bilgi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SiteFooter = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="liste"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Ürünlistesi">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Ürünlistesi</h2>
+      <div class="badges">
+        <label for="c-6-liste-err" class="badge err as-toggle">API error</label>
+        <label for="c-6-liste-info" class="badge info as-toggle">1 info</label>
+        <label for="c-6-liste-stories" class="badge ok as-toggle">9 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Listing.stories.tsx">liste · ./stories/Listing.stories.tsx</div>
+    
+    <div class="hint">Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-6-liste-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-6-liste-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6-liste-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Listing.stories.tsx: (4:0)
+&gt; 4 | export default { title: &quot;Ürün listesi&quot;, id: &quot;liste&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+    | ^
+
+./stories/Listing.stories.tsx:
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+
+/** Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır. */
+export default { title: &quot;Ürün listesi&quot;, id: &quot;liste&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+export const BudgetPicker = { name: &quot;Bütçe seçici&quot; };
+export const SubcategoryRail = { name: &quot;Alt kategori şeridi&quot; };
+export const FilterPanel = { name: &quot;Filtreler&quot; };
+export const FilterDrawer = { name: &quot;Filtre çekmecesi&quot; };
+export const FilterChips = { name: &quot;Seçili filtreler&quot; };
+export const ProductCards = { name: &quot;Ürün kartları&quot; };
+export const OrderList = { name: &quot;Sipariş listesi&quot; };
+export const SummaryTable = { name: &quot;Koşul özeti&quot; };
+export const ListingClosing = { name: &quot;Liste kapanışı&quot; };
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Ürünlistesi } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bütçe seçici</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BudgetPicker = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Alt kategori şeridi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SubcategoryRail = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Filtreler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FilterPanel = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Filtre çekmecesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FilterDrawer = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Seçili filtreler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FilterChips = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ürün kartları</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ProductCards = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sipariş listesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OrderList = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Koşul özeti</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SummaryTable = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Liste kapanışı</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ListingClosing = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+    </div>
+    <div class="error-groups" role="region" aria-label="API error groups">
+        <section class="group">
+          <input id="no-component-found-toggle" class="group-tg" type="checkbox" hidden />
+          <label for="no-component-found-toggle" class="group-header">
+            <span class="caret">▸</span>
+            <span class="group-title">No component found</span>
+            <span class="group-count">7</span>
+          </label>
+          <div class="group-cards">
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Anasayfa">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Anasayfa</h2>
+      <div class="badges">
+        <label for="c-error-0-anasayfa-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-0-anasayfa-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-0-anasayfa-stories" class="badge ok as-toggle">22 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Home.stories.tsx">anasayfa · ./stories/Home.stories.tsx</div>
+    
+    <div class="hint">Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-0-anasayfa-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-0-anasayfa-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-0-anasayfa-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Home.stories.tsx: (4:0)
+&gt; 4 | export default { title: &quot;Anasayfa&quot;, id: &quot;anasayfa&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+    | ^
+
+./stories/Home.stories.tsx:
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+
+/** Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır. */
+export default { title: &quot;Anasayfa&quot;, id: &quot;anasayfa&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+export const Hero = { name: &quot;Açılış&quot; };
+export const HeroSearch = { name: &quot;Büyük arama&quot; };
+export const Stats = { name: &quot;Rakamlar&quot; };
+export const SectionIndex = { name: &quot;Bölüm çubuğu&quot; };
+export const Why = { name: &quot;Neden iStoc&quot; };
+export const Categories = { name: &quot;Kategoriler&quot; };
+export const CategoryExplorer = { name: &quot;Kategori süzgeci&quot; };
+export const Products = { name: &quot;Ürünler&quot; };
+export const Quote = { name: &quot;Teklif isteği&quot; };
+export const Manufacturers = { name: &quot;Üreticiler&quot; };
+export const OrderProcess = { name: &quot;Sipariş süreci&quot; };
+export const Faq = { name: &quot;Sık sorulan sorular&quot; };
+export const Sellers = { name: &quot;Satıcılar&quot; };
+export const Directory = { name: &quot;Dizin&quot; };
+export const Places = { name: &quot;Ticaret merkezleri&quot; };
+export const PlannedServices = { name: &quot;Planlanan hizmetler&quot; };
+export const PaymentFlow = { name: &quot;Güvenli ödeme akışı&quot; };
+export const NewCustomers = { name: &quot;Yeni müşteri yolları&quot; };
+export const Reorder = { name: &quot;Yeniden sipariş&quot; };
+export const Tools = { name: &quot;Araçlar&quot; };
+export const TopicLibrary = { name: &quot;İçerik kütüphanesi&quot; };
+export const Closing = { name: &quot;Kapanış&quot; };
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Anasayfa } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Açılış</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Hero = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Büyük arama</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const HeroSearch = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Rakamlar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Stats = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bölüm çubuğu</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SectionIndex = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Neden iStoc</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Why = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kategoriler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Categories = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kategori süzgeci</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CategoryExplorer = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ürünler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Products = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Teklif isteği</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Quote = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Üreticiler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Manufacturers = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sipariş süreci</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OrderProcess = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sık sorulan sorular</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Faq = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Satıcılar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Sellers = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Dizin</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Directory = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ticaret merkezleri</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Places = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Planlanan hizmetler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PlannedServices = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Güvenli ödeme akışı</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PaymentFlow = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Yeni müşteri yolları</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const NewCustomers = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Yeniden sipariş</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Reorder = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Araçlar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Tools = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">İçerik kütüphanesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TopicLibrary = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kapanış</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Closing = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Bileşenlistesi">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Bileşenlistesi</h2>
+      <div class="badges">
+        <label for="c-error-1-bile-en-listesi-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-1-bile-en-listesi-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-1-bile-en-listesi-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/ComponentList.stories.tsx">bileşen-listesi · ./stories/ComponentList.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-1-bile-en-listesi-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-1-bile-en-listesi-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-1-bile-en-listesi-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/ComponentList.stories.tsx: (4:0)
+&gt; 4 | export default { title: &quot;Bileşen listesi&quot;, parameters: { plain: true } } satisfies Meta;
+    | ^
+
+./stories/ComponentList.stories.tsx:
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+import { ComponentList } from &quot;./ComponentList&quot;;
+
+export default { title: &quot;Bileşen listesi&quot;, parameters: { plain: true } } satisfies Meta;
+export const All = { name: &quot;Bütün bileşenler&quot;, render: () =&gt; &lt;ComponentList /&gt; };
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { ComponentList } from './ComponentList';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bütün bileşenler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const All = () =&gt; &lt;ComponentList /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="GenUX">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> GenUX</h2>
+      <div class="badges">
+        <label for="c-error-2-genux-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-2-genux-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-2-genux-stories" class="badge ok as-toggle">15 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/GenUX.stories.tsx">genux · ./stories/GenUX.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-2-genux-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-2-genux-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-2-genux-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/GenUX.stories.tsx: (8:0)
+&gt; 8 | export default { title: &quot;GenUX&quot;, id: &quot;genux&quot; } satisfies Meta;
+    | ^
+
+./stories/GenUX.stories.tsx:
+import {
+  GenUXAccordion, GenUXAlert, GenUXAutoComplete, GenUXBreadcrumb, GenUXButton, GenUXCard, GenUXFilterPanel, type GenUXFilterValue, GenUXIcon, GenUXIconButton,
+  GenUXInput, GenUXPagination, GenUXPill, GenUXSegmented, GenUXSelect, GenUXSlider, GenUXTabs, QuantityInput,
+} from &quot;@istoc/ui&quot;;
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+import { useState } from &quot;react&quot;;
+
+export default { title: &quot;GenUX&quot;, id: &quot;genux&quot; } satisfies Meta;
+
+export const Buttons = {
+  name: &quot;Düğmeler&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid gap-4&quot;&gt;
+      &lt;div className=&quot;flex flex-wrap items-center gap-3&quot;&gt;
+        &lt;GenUXButton width=&quot;content&quot; text=&quot;Teklif isteyin&quot; /&gt;
+        &lt;GenUXButton width=&quot;content&quot; fill=&quot;outline&quot; text=&quot;Sepete gidin&quot; /&gt;
+        &lt;GenUXButton width=&quot;content&quot; fill=&quot;text&quot; text=&quot;Temizleyin&quot; /&gt;
+        &lt;GenUXButton width=&quot;content&quot; text=&quot;Kapalı&quot; disabled /&gt;
+        &lt;GenUXIconButton icon=&quot;list&quot; aria-label=&quot;Menü&quot; /&gt;
+        &lt;GenUXIconButton icon=&quot;trash&quot; size=&quot;sm&quot; fill=&quot;text&quot; aria-label=&quot;Çıkarın&quot; /&gt;
+      &lt;/div&gt;
+      &lt;GenUXButton width=&quot;full&quot; text=&quot;Tam genişlik&quot; /&gt;
+    &lt;/div&gt;
+  ),
+};
+function Fields() {
+  const [text, setText] = useState(&quot;&quot;);
+  return (
+    &lt;div className=&quot;grid max-w-prose gap-4&quot;&gt;
+      &lt;GenUXInput aria-label=&quot;Boş alan&quot; placeholder=&quot;Ürün adını yazın&quot; /&gt;
+      &lt;GenUXInput aria-label=&quot;Dolu alan&quot; defaultValue=&quot;Saklama kabı&quot; /&gt;
+      &lt;GenUXInput aria-label=&quot;Hatalı alan&quot; defaultValue=&quot;Ab&quot; status=&quot;error&quot; /&gt;
+      &lt;GenUXInput aria-label=&quot;Kapalı alan&quot; defaultValue=&quot;Değiştirilemez&quot; disabled /&gt;
+      &lt;GenUXAutoComplete label=&quot;Ürün arayın&quot; placeholder=&quot;Ürün arayın&quot; value={text} onChange={setText} items={[]} /&gt;
+    &lt;/div&gt;
+  );
+}
+export const Inputs = { name: &quot;Yazı alanları&quot;, render: () =&gt; &lt;Fields /&gt; };
+export const Select = {
+  name: &quot;Açılır liste&quot;,
+  render: () =&gt; &lt;div className=&quot;max-w-60&quot;&gt;&lt;GenUXSelect aria-label=&quot;Sıralama&quot; defaultValue=&quot;onerilen&quot; options={[{ value: &quot;onerilen&quot;, label: &quot;Önerilen&quot; }, { value: &quot;tutar&quot;, label: &quot;En düşük tutar&quot; }, { value: &quot;ucuz&quot;, label: &quot;En ucuz&quot; }, { value: &quot;pahali&quot;, label: &quot;En pahalı&quot; }, { value: &quot;adet&quot;, label: &quot;En az adet&quot; }]} /&gt;&lt;/div&gt;,
+};
+function Amount() {
+  const [value, setValue] = useState(48);
+  return &lt;QuantityInput label=&quot;Saklama kabı adedi&quot; value={value} min={24} step={24} onChange={setValue} /&gt;;
+}
+export const Quantity = { name: &quot;Adet alanı&quot;, render: () =&gt; &lt;Amount /&gt; };
+export const Slider = { name: &quot;Kaydırıcı&quot;, render: () =&gt; &lt;div className=&quot;grid max-w-prose gap-8 py-4&quot;&gt;&lt;GenUXSlider defaultValue={40} ariaLabelForHandle=&quot;Bütçe&quot; /&gt;&lt;GenUXSlider range defaultValue={[20, 70]} ariaLabelForHandle={[&quot;En az&quot;, &quot;En çok&quot;]} /&gt;&lt;/div&gt; };
+function Filters() {
+  const [value, setValue] = useState&lt;GenUXFilterValue&gt;({ marka: [&quot;a&quot;], tur: [&quot;uretici&quot;] });
+  return (
+    &lt;div className=&quot;max-w-80&quot;&gt;
+      &lt;GenUXFilterPanel
+        value={value}
+        onChange={setValue}
+        onClear={() =&gt; setValue({})}
+        sections={[
+          { id: &quot;fiyat&quot;, label: &quot;Birim fiyat&quot;, kind: &quot;range&quot;, min: 0, max: 500, unit: &quot;₺&quot; },
+          { id: &quot;marka&quot;, label: &quot;Marka&quot;, kind: &quot;checks&quot;, options: [{ id: &quot;a&quot;, label: &quot;Örnek Plastik&quot;, count: 12 }, { id: &quot;b&quot;, label: &quot;Deneme Cam&quot;, count: 8 }, { id: &quot;c&quot;, label: &quot;Boş marka&quot;, count: 0, disabled: true }] },
+          { id: &quot;tur&quot;, label: &quot;Üretici türü&quot;, kind: &quot;radio&quot;, options: [{ id: &quot;uretici&quot;, label: &quot;Üretici&quot;, count: 15 }, { id: &quot;toptanci&quot;, label: &quot;Toptancı&quot;, count: 5 }] },
+        ]}
+      /&gt;
+    &lt;/div&gt;
+  );
+}
+export const FilterControls = { name: &quot;Onay kutusu ve radyo&quot;, render: () =&gt; &lt;Filters /&gt; };
+export const Segmented = { name: &quot;Bölmeli seçim&quot;, render: () =&gt; &lt;GenUXSegmented aria-label=&quot;Görünüm&quot; defaultValue=&quot;Kartlar&quot; options={[&quot;Kartlar&quot;, &quot;Sipariş listesi&quot;]} /&gt; };
+export const Tabs = {
+  name: &quot;Sekmeler&quot;,
+  render: () =&gt; &lt;GenUXTabs label=&quot;Ürün bilgisi&quot; items={[{ key: &quot;aciklama&quot;, label: &quot;Açıklama&quot;, children: &quot;Ürünün açıklaması.&quot; }, { key: &quot;sartlar&quot;, label: &quot;Sipariş şartları&quot;, children: &quot;En az adet ve teslim süresi.&quot; }]} /&gt;,
+};
+export const Accordion = {
+  name: &quot;Açılır başlıklar&quot;,
+  render: () =&gt; &lt;GenUXAccordion defaultActiveKey=&quot;1&quot; items={[{ key: &quot;1&quot;, label: &quot;En az kaç adet alabilirim?&quot;, children: &quot;Her ürünün en az adedi kartında yazar.&quot; }, { key: &quot;2&quot;, label: &quot;Fiyatlara KDV dahil mi?&quot;, children: &quot;Evet, fiyatlara KDV dahildir.&quot; }]} /&gt;,
+};
+export const Card = { name: &quot;Kart&quot;, render: () =&gt; &lt;div className=&quot;max-w-80&quot;&gt;&lt;GenUXCard title=&quot;Örnek Plastik&quot;&gt;Saklama kabı ve mutfak gereçleri üreticisi.&lt;/GenUXCard&gt;&lt;/div&gt; };
+export const Pills = { name: &quot;Etiketler&quot;, render: () =&gt; &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;&lt;GenUXPill&gt;Üretici&lt;/GenUXPill&gt;&lt;GenUXPill&gt;3 iş günü&lt;/GenUXPill&gt;&lt;GenUXPill&gt;KDV dahil&lt;/GenUXPill&gt;&lt;/div&gt; };
+export const Alert = {
+  name: &quot;Bildirim&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid max-w-prose gap-3&quot;&gt;
+      {([&quot;info&quot;, &quot;success&quot;, &quot;warning&quot;, &quot;error&quot;] as const).map((status) =&gt; &lt;GenUXAlert key={status} status={status} title={{ info: &quot;Ürün çıkarıldı&quot;, success: &quot;İsteğiniz gönderildi&quot;, warning: &quot;Adet en azın altında&quot;, error: &quot;Gönderilemedi&quot; }[status]} description=&quot;Ayrıntı burada yazar.&quot; /&gt;)}
+    &lt;/div&gt;
+  ),
+};
+export const Breadcrumb = { name: &quot;Sayfa yolu&quot;, render: () =&gt; &lt;GenUXBreadcrumb label=&quot;Bulunduğunuz yer&quot; items={[{ key: &quot;ana&quot;, label: &quot;Ana sayfa&quot;, href: &quot;#&quot; }, { key: &quot;ev&quot;, label: &quot;Ev ve Mutfak Gereçleri&quot;, href: &quot;#&quot; }, { key: &quot;kap&quot;, label: &quot;Saklama Kapları&quot; }]} /&gt; };
+function Pages({ first, total = 435 }: { first: number; total?: number }) {
+  const [page, setPage] = useState(first);
+  return &lt;GenUXPagination label={`Ürün sayfaları, ${first}. sayfadan`} showSizeChanger={false} showQuickJumper={false} buttonType=&quot;text&quot; current={page} total={total} pageSize={24} onChange={setPage} /&gt;;
+}
+export const Pagination = {
+  name: &quot;Sayfalama&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid gap-8&quot;&gt;
+      {[[&quot;İlk sayfa&quot;, 1], [&quot;Ortadaki sayfa&quot;, 10], [&quot;Son sayfa&quot;, 19], [&quot;Az sayfa&quot;, 2, 70]].map(([title, first, total]) =&gt; (
+        &lt;section key={title} className=&quot;grid gap-3&quot;&gt;
+          &lt;h2 className=&quot;text-small font-semibold&quot;&gt;{title}&lt;/h2&gt;
+          &lt;Pages first={Number(first)} total={total ? Number(total) : undefined} /&gt;
+        &lt;/section&gt;
+      ))}
+    &lt;/div&gt;
+  ),
+};
+export const Icons = {
+  name: &quot;Simgeler&quot;,
+  render: () =&gt; &lt;div className=&quot;flex flex-wrap gap-4 text-h4&quot;&gt;{[&quot;house&quot;, &quot;list&quot;, &quot;user&quot;, &quot;bell&quot;, &quot;trash&quot;, &quot;check&quot;, &quot;lock-simple&quot;, &quot;file-text&quot;, &quot;headset&quot;, &quot;squares-four&quot;, &quot;chart-bar&quot;, &quot;caret-down&quot;].map((name) =&gt; &lt;GenUXIcon key={name} name={name} /&gt;)}&lt;/div&gt;,
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import {
+  GenUXAccordion,
+  GenUXAlert,
+  GenUXAutoComplete,
+  GenUXBreadcrumb,
+  GenUXButton,
+  GenUXCard,
+  GenUXFilterPanel,
+  GenUXIcon,
+  GenUXIconButton,
+  GenUXInput,
+  GenUXPagination,
+  GenUXPill,
+  GenUXSegmented,
+  GenUXSelect,
+  GenUXSlider,
+  GenUXTabs,
+  QuantityInput,
+} from '@istoc/ui';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Düğmeler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Buttons = () =&gt; (
+  &lt;div className=&quot;grid gap-4&quot;&gt;
+    &lt;div className=&quot;flex flex-wrap items-center gap-3&quot;&gt;
+      &lt;GenUXButton width=&quot;content&quot; text=&quot;Teklif isteyin&quot; /&gt;
+      &lt;GenUXButton width=&quot;content&quot; fill=&quot;outline&quot; text=&quot;Sepete gidin&quot; /&gt;
+      &lt;GenUXButton width=&quot;content&quot; fill=&quot;text&quot; text=&quot;Temizleyin&quot; /&gt;
+      &lt;GenUXButton width=&quot;content&quot; text=&quot;Kapalı&quot; disabled /&gt;
+      &lt;GenUXIconButton icon=&quot;list&quot; aria-label=&quot;Menü&quot; /&gt;
+      &lt;GenUXIconButton icon=&quot;trash&quot; size=&quot;sm&quot; fill=&quot;text&quot; aria-label=&quot;Çıkarın&quot; /&gt;
+    &lt;/div&gt;
+    &lt;GenUXButton width=&quot;full&quot; text=&quot;Tam genişlik&quot; /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Yazı alanları</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Inputs = () =&gt; &lt;Fields /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Açılır liste</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Select = () =&gt; &lt;div className=&quot;max-w-60&quot;&gt;&lt;GenUXSelect aria-label=&quot;Sıralama&quot; defaultValue=&quot;onerilen&quot; options={[{ value: &quot;onerilen&quot;, label: &quot;Önerilen&quot; }, { value: &quot;tutar&quot;, label: &quot;En düşük tutar&quot; }, { value: &quot;ucuz&quot;, label: &quot;En ucuz&quot; }, { value: &quot;pahali&quot;, label: &quot;En pahalı&quot; }, { value: &quot;adet&quot;, label: &quot;En az adet&quot; }]} /&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Adet alanı</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Quantity = () =&gt; &lt;Amount /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kaydırıcı</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Slider = () =&gt; &lt;div className=&quot;grid max-w-prose gap-8 py-4&quot;&gt;&lt;GenUXSlider defaultValue={40} ariaLabelForHandle=&quot;Bütçe&quot; /&gt;&lt;GenUXSlider range defaultValue={[20, 70]} ariaLabelForHandle={[&quot;En az&quot;, &quot;En çok&quot;]} /&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Onay kutusu ve radyo</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FilterControls = () =&gt; &lt;Filters /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bölmeli seçim</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Segmented = () =&gt; &lt;GenUXSegmented aria-label=&quot;Görünüm&quot; defaultValue=&quot;Kartlar&quot; options={[&quot;Kartlar&quot;, &quot;Sipariş listesi&quot;]} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sekmeler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Tabs = () =&gt; &lt;GenUXTabs label=&quot;Ürün bilgisi&quot; items={[{ key: &quot;aciklama&quot;, label: &quot;Açıklama&quot;, children: &quot;Ürünün açıklaması.&quot; }, { key: &quot;sartlar&quot;, label: &quot;Sipariş şartları&quot;, children: &quot;En az adet ve teslim süresi.&quot; }]} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Açılır başlıklar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Accordion = () =&gt; &lt;GenUXAccordion defaultActiveKey=&quot;1&quot; items={[{ key: &quot;1&quot;, label: &quot;En az kaç adet alabilirim?&quot;, children: &quot;Her ürünün en az adedi kartında yazar.&quot; }, { key: &quot;2&quot;, label: &quot;Fiyatlara KDV dahil mi?&quot;, children: &quot;Evet, fiyatlara KDV dahildir.&quot; }]} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kart</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Card = () =&gt; &lt;div className=&quot;max-w-80&quot;&gt;&lt;GenUXCard title=&quot;Örnek Plastik&quot;&gt;Saklama kabı ve mutfak gereçleri üreticisi.&lt;/GenUXCard&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Etiketler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Pills = () =&gt; &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;&lt;GenUXPill&gt;Üretici&lt;/GenUXPill&gt;&lt;GenUXPill&gt;3 iş günü&lt;/GenUXPill&gt;&lt;GenUXPill&gt;KDV dahil&lt;/GenUXPill&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bildirim</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Alert = () =&gt; (
+  &lt;div className=&quot;grid max-w-prose gap-3&quot;&gt;
+    {([&quot;info&quot;, &quot;success&quot;, &quot;warning&quot;, &quot;error&quot;] as const).map((status) =&gt; &lt;GenUXAlert key={status} status={status} title={{ info: &quot;Ürün çıkarıldı&quot;, success: &quot;İsteğiniz gönderildi&quot;, warning: &quot;Adet en azın altında&quot;, error: &quot;Gönderilemedi&quot; }[status]} description=&quot;Ayrıntı burada yazar.&quot; /&gt;)}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sayfa yolu</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Breadcrumb = () =&gt; &lt;GenUXBreadcrumb label=&quot;Bulunduğunuz yer&quot; items={[{ key: &quot;ana&quot;, label: &quot;Ana sayfa&quot;, href: &quot;#&quot; }, { key: &quot;ev&quot;, label: &quot;Ev ve Mutfak Gereçleri&quot;, href: &quot;#&quot; }, { key: &quot;kap&quot;, label: &quot;Saklama Kapları&quot; }]} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sayfalama</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Pagination = () =&gt; (
+  &lt;div className=&quot;grid gap-8&quot;&gt;
+    {[[&quot;İlk sayfa&quot;, 1], [&quot;Ortadaki sayfa&quot;, 10], [&quot;Son sayfa&quot;, 19], [&quot;Az sayfa&quot;, 2, 70]].map(([title, first, total]) =&gt; (
+      &lt;section key={title} className=&quot;grid gap-3&quot;&gt;
+        &lt;h2 className=&quot;text-small font-semibold&quot;&gt;{title}&lt;/h2&gt;
+        &lt;Pages first={Number(first)} total={total ? Number(total) : undefined} /&gt;
+      &lt;/section&gt;
+    ))}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Simgeler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Icons = () =&gt; &lt;div className=&quot;flex flex-wrap gap-4 text-h4&quot;&gt;{[&quot;house&quot;, &quot;list&quot;, &quot;user&quot;, &quot;bell&quot;, &quot;trash&quot;, &quot;check&quot;, &quot;lock-simple&quot;, &quot;file-text&quot;, &quot;headset&quot;, &quot;squares-four&quot;, &quot;chart-bar&quot;, &quot;caret-down&quot;].map((name) =&gt; &lt;GenUXIcon key={name} name={name} /&gt;)}&lt;/div&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Ortak">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Ortak</h2>
+      <div class="badges">
+        <label for="c-error-3-ortak-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-3-ortak-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-3-ortak-stories" class="badge ok as-toggle">15 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Shared.stories.tsx">ortak · ./stories/Shared.stories.tsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-3-ortak-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-3-ortak-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-3-ortak-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Shared.stories.tsx: (28:0)
+&gt; 28 | export default { title: &quot;Ortak&quot;, id: &quot;ortak&quot; } satisfies Meta;
+     | ^
+
+./stories/Shared.stories.tsx:
+import type { ProductItem } from &quot;@istoc/contracts&quot;;
+import { GenUXButton, UiProvider } from &quot;@istoc/ui&quot;;
+import { CloseOutlined, RightOutlined } from &quot;@istoc/ui/icons&quot;;
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+import { type ReactNode, useState } from &quot;react&quot;;
+import { ActionLinks } from &quot;@/shared/components/ActionLinks&quot;;
+import { CartLines } from &quot;@/shared/components/CartLines&quot;;
+import { CartSummary } from &quot;@/shared/components/CartSummary&quot;;
+import { CategoryIcon } from &quot;@/shared/components/CategoryIcon&quot;;
+import { CategoryRow } from &quot;@/shared/components/CategoryRow&quot;;
+import { Checklist as ChecklistBlock } from &quot;@/shared/components/Checklist&quot;;
+import { Facts as FactsBlock, ProductFacts } from &quot;@/shared/components/Facts&quot;;
+import { FilterTabs as FilterTabsBlock } from &quot;@/shared/components/FilterTabs&quot;;
+import { Money as MoneyBlock } from &quot;@/shared/components/Money&quot;;
+import { PanelButton as PanelButtonBlock } from &quot;@/shared/components/PanelButton&quot;;
+import { Photo as PhotoBlock } from &quot;@/shared/components/Photo&quot;;
+import { QueryError } from &quot;@/shared/components/QueryError&quot;;
+import { SectionSkeleton as SectionSkeletonBlock } from &quot;@/shared/components/SectionSkeleton&quot;;
+import { SellerLink } from &quot;@/shared/components/SellerLink&quot;;
+import { StatusBlock } from &quot;@/shared/components/StatusBlock&quot;;
+import { StepList as StepListBlock } from &quot;@/shared/components/StepList&quot;;
+import { TextLink } from &quot;@/shared/components/TextLink&quot;;
+import { TopicIcon } from &quot;@/shared/components/TopicIcon&quot;;
+import { UndoNotice } from &quot;@/shared/components/UndoNotice&quot;;
+import { VerifiedBadge } from &quot;@/shared/components/VerifiedBadge&quot;;
+import { cartState, toCart } from &quot;@/shared/state/cart&quot;;
+
+export default { title: &quot;Ortak&quot;, id: &quot;ortak&quot; } satisfies Meta;
+
+const product = (name: string, image: string, price: number, minimum: number): ProductItem =&gt; ({
+  name, image, price, minimum, priceExVat: price / 1.2, href: &quot;#&quot;, group: &quot;mutfak&quot;, categoryId: &quot;&quot;, seller: &quot;Örnek Plastik&quot;, sellerHref: &quot;#&quot;, verified: true, facts: [{ label: &quot;Teslim&quot;, value: &quot;3 iş günü&quot; }],
+});
+const products = [product(&quot;Saklama kabı, 3 parça&quot;, &quot;/istoc-web-demo/bilesenler/liste/LST-00526.webp&quot;, 42.5, 120), product(&quot;Banyo taburesi&quot;, &quot;/istoc-web-demo/bilesenler/liste/LST-00530.webp&quot;, 118, 24)];
+const cart = toCart(products, {});
+
+export const ActionLinksStory = {
+  name: &quot;Eylem bağlantıları&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid gap-6&quot;&gt;
+      &lt;ActionLinks fill=&quot;solid&quot; links={[{ label: &quot;Ürünlere bakın&quot;, href: &quot;#&quot; }, { label: &quot;Bütün kategoriler&quot;, href: &quot;#&quot; }]} /&gt;
+      &lt;ActionLinks links={[{ label: &quot;Teklif isteyin&quot;, href: &quot;#&quot; }, { label: &quot;Nasıl çalışır&quot;, href: &quot;#&quot; }]} /&gt;
+      &lt;TextLink href=&quot;#&quot;&gt;Tümünü görün&lt;/TextLink&gt;
+    &lt;/div&gt;
+  ),
+};
+function Turning() {
+  const [quantity, setQuantity] = useState(120);
+  return (
+    &lt;div className=&quot;flex flex-wrap items-center gap-6&quot;&gt;
+      &lt;MoneyBlock amount={42.5} quantity={quantity} rolling size=&quot;large&quot; /&gt;
+      &lt;GenUXButton width=&quot;content&quot; fill=&quot;outline&quot; text=&quot;Adedi artırın&quot; onClick={() =&gt; setQuantity(quantity + 24)} /&gt;
+    &lt;/div&gt;
+  );
+}
+export const Money = {
+  name: &quot;Tutar&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid gap-6&quot;&gt;
+      &lt;div className=&quot;flex flex-wrap items-baseline gap-6&quot;&gt;&lt;MoneyBlock amount={42.5} size=&quot;small&quot; /&gt;&lt;MoneyBlock amount={42.5} /&gt;&lt;MoneyBlock amount={5100} size=&quot;large&quot; /&gt;&lt;/div&gt;
+      &lt;Turning /&gt;
+    &lt;/div&gt;
+  ),
+};
+export const Photo = {
+  name: &quot;Görsel ve yer tutucu&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;flex flex-wrap gap-4&quot;&gt;
+      &lt;PhotoBlock src=&quot;/istoc-web-demo/bilesenler/liste/LST-00526.webp&quot; alt=&quot;Saklama kabı&quot; width={240} height={240} className=&quot;product-photo size-40&quot; /&gt;
+      &lt;PhotoBlock alt=&quot;&quot; width={240} height={240} className=&quot;product-photo size-40&quot; /&gt;
+      &lt;PhotoBlock alt=&quot;&quot; width={64} height={64} className=&quot;product-photo size-16&quot; /&gt;
+    &lt;/div&gt;
+  ),
+};
+const node = (id: string, name: string, productCount: number) =&gt; ({ id, slug: id, name, parentId: null, productCount });
+export const CategoryRowStory = {
+  name: &quot;Kategori satırı&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid max-w-prose gap-2&quot;&gt;
+      &lt;CategoryRow node={node(&quot;ev-ve-mutfak-gerecleri&quot;, &quot;Ev ve Mutfak Gereçleri&quot;, 4210)}&gt;4.210&lt;/CategoryRow&gt;
+      &lt;CategoryRow node={node(&quot;temizlik-ve-hijyen-urunleri&quot;, &quot;Temizlik ve Hijyen Ürünleri&quot;, 860)}&gt;860&lt;/CategoryRow&gt;
+      &lt;div className=&quot;flex gap-3&quot;&gt;{[&quot;ev-ve-mutfak-gerecleri&quot;, &quot;mobilya&quot;, &quot;hirdavat&quot;, &quot;otomotiv&quot;].map((slug) =&gt; &lt;CategoryIcon key={slug} slug={slug} /&gt;)}&lt;/div&gt;
+    &lt;/div&gt;
+  ),
+};
+export const VerifiedSeller = {
+  name: &quot;Doğrulanmış satıcı&quot;,
+  render: () =&gt; &lt;p className=&quot;flex items-center gap-1.5&quot;&gt;&lt;SellerLink name=&quot;Örnek Plastik&quot; href=&quot;#&quot; /&gt;&lt;VerifiedBadge /&gt;&lt;/p&gt;,
+};
+export const Facts = {
+  name: &quot;Bilgi satırları&quot;,
+  render: () =&gt; (
+    &lt;div className=&quot;grid max-w-prose gap-6&quot;&gt;
+      &lt;FactsBlock items={[{ label: &quot;Kuruluş&quot;, value: &quot;1998&quot; }, { label: &quot;Üretim yeri&quot;, value: &quot;İstanbul&quot; }]} /&gt;
+      {products[0] &amp;&amp; &lt;ProductFacts product={products[0]} /&gt;}
+    &lt;/div&gt;
+  ),
+};
+const steps = [{ title: &quot;Teklif isteyin&quot;, text: &quot;Ürünü ve adedi yazın.&quot; }, { title: &quot;Karşılaştırın&quot;, text: &quot;Gelen fiyatlara bakın.&quot; }, { title: &quot;Sipariş verin&quot;, text: &quot;Şartlar kayda geçer.&quot; }];
+export const StepList = { name: &quot;Adımlar&quot;, render: () =&gt; &lt;div className=&quot;grid gap-10&quot;&gt;&lt;StepListBlock steps={steps} /&gt;&lt;StepListBlock horizontal steps={steps} /&gt;&lt;/div&gt; };
+export const Checklist = { name: &quot;Madde listesi&quot;, render: () =&gt; &lt;ChecklistBlock items={[&quot;Vergi kaydı doğrulandı&quot;, &quot;Mağaza adresi doğrulandı&quot;, &quot;Banka hesabı doğrulandı&quot;]} /&gt; };
+export const TopicIcons = {
+  name: &quot;Konu simgeleri&quot;,
+  render: () =&gt; &lt;div className=&quot;flex flex-wrap gap-3&quot;&gt;{([&quot;place&quot;, &quot;verified&quot;, &quot;price&quot;, &quot;payment&quot;, &quot;record&quot;, &quot;support&quot;, &quot;commission&quot;, &quot;direct&quot;, &quot;time&quot;, &quot;tools&quot;, &quot;request&quot;, &quot;library&quot;] as const).map((topic) =&gt; &lt;TopicIcon key={topic} topic={topic} /&gt;)}&lt;/div&gt;,
+};
+const filters = [{ id: &quot;hepsi&quot;, label: &quot;Hepsi&quot; }, { id: &quot;mutfak&quot;, label: &quot;Mutfak&quot; }, { id: &quot;saklama&quot;, label: &quot;Saklama&quot; }, { id: &quot;temizlik&quot;, label: &quot;Temizlik&quot; }];
+function Tabs() {
+  const [value, setValue] = useState(&quot;hepsi&quot;);
+  return &lt;FilterTabsBlock label=&quot;Ürün grubu&quot; filters={filters} value={value} onChange={setValue} count={(id) =&gt; (id === &quot;hepsi&quot; ? 24 : 8)}&gt;&lt;p className=&quot;py-4&quot;&gt;Seçilen grup: {filters.find(({ id }) =&gt; id === value)?.label}&lt;/p&gt;&lt;/FilterTabsBlock&gt;;
+}
+export const FilterTabs = { name: &quot;Süzgeç sekmeleri&quot;, render: () =&gt; &lt;Tabs /&gt; };
+
+function WithCart({ children }: { children: ReactNode }) {
+  useState(() =&gt; cartState.set(cart));
+  return &lt;div className=&quot;grid max-w-prose gap-4&quot;&gt;{children}&lt;/div&gt;;
+}
+function Lines() {
+  return &lt;&gt;&lt;CartLines lines={Object.entries(cartState.use())} /&gt;&lt;UndoNotice /&gt;&lt;/&gt;;
+}
+export const CartLinesStory = { name: &quot;Sepet satırları&quot;, render: () =&gt; &lt;WithCart&gt;&lt;Lines /&gt;&lt;/WithCart&gt; };
+export const CartSummaryStory = { name: &quot;Sepet özeti&quot;, render: () =&gt; &lt;WithCart&gt;&lt;CartSummary example={cart} /&gt;&lt;/WithCart&gt; };
+export const PanelButton = {
+  name: &quot;Çekmece düğmesi&quot;,
+  render: () =&gt; &lt;div className=&quot;flex gap-3&quot;&gt;&lt;PanelButtonBlock label=&quot;Kapatın&quot; icon={&lt;CloseOutlined /&gt;} onClick={() =&gt; {}} /&gt;&lt;PanelButtonBlock label=&quot;Geri dönün&quot; icon={&lt;RightOutlined rotate={180} /&gt;} onClick={() =&gt; {}} /&gt;&lt;/div&gt;,
+};
+export const Status = {
+  name: &quot;Boş ve hatalı durum&quot;,
+  render: () =&gt; &lt;UiProvider&gt;&lt;div className=&quot;grid gap-10&quot;&gt;&lt;StatusBlock kind=&quot;empty&quot; title=&quot;Henüz ürün yok&quot; description=&quot;Yeni ürünler eklenince burada görünür.&quot; actionLabel=&quot;Anasayfaya dönün&quot; /&gt;&lt;QueryError retry={() =&gt; {}} /&gt;&lt;/div&gt;&lt;/UiProvider&gt;,
+};
+export const SectionSkeleton = { name: &quot;Yükleniyor iskeleti&quot;, render: () =&gt; &lt;div className=&quot;max-w-prose&quot;&gt;&lt;SectionSkeletonBlock rows={3} /&gt;&lt;/div&gt; };
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { ActionLinks } from '@/shared/components/ActionLinks';
+import { CartLines } from '@/shared/components/CartLines';
+import { CartSummary } from '@/shared/components/CartSummary';
+import { CategoryIcon } from '@/shared/components/CategoryIcon';
+import { CategoryRow } from '@/shared/components/CategoryRow';
+import { Checklist as ChecklistBlock } from '@/shared/components/Checklist';
+import { CloseOutlined, RightOutlined } from '@istoc/ui/icons';
+import { Facts as FactsBlock, ProductFacts } from '@/shared/components/Facts';
+import { FilterTabs as FilterTabsBlock } from '@/shared/components/FilterTabs';
+import { GenUXButton, UiProvider } from '@istoc/ui';
+import { Money as MoneyBlock } from '@/shared/components/Money';
+import { PanelButton as PanelButtonBlock } from '@/shared/components/PanelButton';
+import { Photo as PhotoBlock } from '@/shared/components/Photo';
+import { QueryError } from '@/shared/components/QueryError';
+import { SectionSkeleton as SectionSkeletonBlock } from '@/shared/components/SectionSkeleton';
+import { SellerLink } from '@/shared/components/SellerLink';
+import { StatusBlock } from '@/shared/components/StatusBlock';
+import { StepList as StepListBlock } from '@/shared/components/StepList';
+import { TextLink } from '@/shared/components/TextLink';
+import { TopicIcon } from '@/shared/components/TopicIcon';
+import { UndoNotice } from '@/shared/components/UndoNotice';
+import { VerifiedBadge } from '@/shared/components/VerifiedBadge';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Eylem bağlantıları</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ActionLinksStory = () =&gt; (
+  &lt;div className=&quot;grid gap-6&quot;&gt;
+    &lt;ActionLinks fill=&quot;solid&quot; links={[{ label: &quot;Ürünlere bakın&quot;, href: &quot;#&quot; }, { label: &quot;Bütün kategoriler&quot;, href: &quot;#&quot; }]} /&gt;
+    &lt;ActionLinks links={[{ label: &quot;Teklif isteyin&quot;, href: &quot;#&quot; }, { label: &quot;Nasıl çalışır&quot;, href: &quot;#&quot; }]} /&gt;
+    &lt;TextLink href=&quot;#&quot;&gt;Tümünü görün&lt;/TextLink&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Tutar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Money = () =&gt; (
+  &lt;div className=&quot;grid gap-6&quot;&gt;
+    &lt;div className=&quot;flex flex-wrap items-baseline gap-6&quot;&gt;&lt;MoneyBlock amount={42.5} size=&quot;small&quot; /&gt;&lt;MoneyBlock amount={42.5} /&gt;&lt;MoneyBlock amount={5100} size=&quot;large&quot; /&gt;&lt;/div&gt;
+    &lt;Turning /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Görsel ve yer tutucu</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Photo = () =&gt; (
+  &lt;div className=&quot;flex flex-wrap gap-4&quot;&gt;
+    &lt;PhotoBlock src=&quot;/istoc-web-demo/bilesenler/liste/LST-00526.webp&quot; alt=&quot;Saklama kabı&quot; width={240} height={240} className=&quot;product-photo size-40&quot; /&gt;
+    &lt;PhotoBlock alt=&quot;&quot; width={240} height={240} className=&quot;product-photo size-40&quot; /&gt;
+    &lt;PhotoBlock alt=&quot;&quot; width={64} height={64} className=&quot;product-photo size-16&quot; /&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kategori satırı</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CategoryRowStory = () =&gt; (
+  &lt;div className=&quot;grid max-w-prose gap-2&quot;&gt;
+    &lt;CategoryRow node={node(&quot;ev-ve-mutfak-gerecleri&quot;, &quot;Ev ve Mutfak Gereçleri&quot;, 4210)}&gt;4.210&lt;/CategoryRow&gt;
+    &lt;CategoryRow node={node(&quot;temizlik-ve-hijyen-urunleri&quot;, &quot;Temizlik ve Hijyen Ürünleri&quot;, 860)}&gt;860&lt;/CategoryRow&gt;
+    &lt;div className=&quot;flex gap-3&quot;&gt;{[&quot;ev-ve-mutfak-gerecleri&quot;, &quot;mobilya&quot;, &quot;hirdavat&quot;, &quot;otomotiv&quot;].map((slug) =&gt; &lt;CategoryIcon key={slug} slug={slug} /&gt;)}&lt;/div&gt;
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Doğrulanmış satıcı</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const VerifiedSeller = () =&gt; &lt;p className=&quot;flex items-center gap-1.5&quot;&gt;&lt;SellerLink name=&quot;Örnek Plastik&quot; href=&quot;#&quot; /&gt;&lt;VerifiedBadge /&gt;&lt;/p&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bilgi satırları</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Facts = () =&gt; (
+  &lt;div className=&quot;grid max-w-prose gap-6&quot;&gt;
+    &lt;FactsBlock items={[{ label: &quot;Kuruluş&quot;, value: &quot;1998&quot; }, { label: &quot;Üretim yeri&quot;, value: &quot;İstanbul&quot; }]} /&gt;
+    {products[0] &amp;&amp; &lt;ProductFacts product={products[0]} /&gt;}
+  &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Adımlar</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const StepList = () =&gt; &lt;div className=&quot;grid gap-10&quot;&gt;&lt;StepListBlock steps={steps} /&gt;&lt;StepListBlock horizontal steps={steps} /&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Madde listesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Checklist = () =&gt; &lt;ChecklistBlock items={[&quot;Vergi kaydı doğrulandı&quot;, &quot;Mağaza adresi doğrulandı&quot;, &quot;Banka hesabı doğrulandı&quot;]} /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Konu simgeleri</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const TopicIcons = () =&gt; &lt;div className=&quot;flex flex-wrap gap-3&quot;&gt;{([&quot;place&quot;, &quot;verified&quot;, &quot;price&quot;, &quot;payment&quot;, &quot;record&quot;, &quot;support&quot;, &quot;commission&quot;, &quot;direct&quot;, &quot;time&quot;, &quot;tools&quot;, &quot;request&quot;, &quot;library&quot;] as const).map((topic) =&gt; &lt;TopicIcon key={topic} topic={topic} /&gt;)}&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Süzgeç sekmeleri</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FilterTabs = () =&gt; &lt;Tabs /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sepet satırları</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CartLinesStory = () =&gt; &lt;WithCart&gt;&lt;Lines /&gt;&lt;/WithCart&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sepet özeti</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CartSummaryStory = () =&gt; &lt;WithCart&gt;&lt;CartSummary example={cart} /&gt;&lt;/WithCart&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Çekmece düğmesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const PanelButton = () =&gt; &lt;div className=&quot;flex gap-3&quot;&gt;&lt;PanelButtonBlock label=&quot;Kapatın&quot; icon={&lt;CloseOutlined /&gt;} onClick={() =&gt; {}} /&gt;&lt;PanelButtonBlock label=&quot;Geri dönün&quot; icon={&lt;RightOutlined rotate={180} /&gt;} onClick={() =&gt; {}} /&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Boş ve hatalı durum</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Status = () =&gt; &lt;UiProvider&gt;&lt;div className=&quot;grid gap-10&quot;&gt;&lt;StatusBlock kind=&quot;empty&quot; title=&quot;Henüz ürün yok&quot; description=&quot;Yeni ürünler eklenince burada görünür.&quot; actionLabel=&quot;Anasayfaya dönün&quot; /&gt;&lt;QueryError retry={() =&gt; {}} /&gt;&lt;/div&gt;&lt;/UiProvider&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Yükleniyor iskeleti</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SectionSkeleton = () =&gt; &lt;div className=&quot;max-w-prose&quot;&gt;&lt;SectionSkeletonBlock rows={3} /&gt;&lt;/div&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Sayfalar">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Sayfalar</h2>
+      <div class="badges">
+        <label for="c-error-4-sayfa-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-4-sayfa-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-4-sayfa-stories" class="badge ok as-toggle">3 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Pages.stories.tsx">sayfa · ./stories/Pages.stories.tsx</div>
+    
+    <div class="hint">Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-4-sayfa-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-4-sayfa-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-4-sayfa-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Pages.stories.tsx: (4:0)
+&gt; 4 | export default { title: &quot;Sayfalar&quot;, id: &quot;sayfa&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+    | ^
+
+./stories/Pages.stories.tsx:
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+
+/** Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır. */
+export default { title: &quot;Sayfalar&quot;, id: &quot;sayfa&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+export const HomePage = { name: &quot;Anasayfa&quot; };
+export const ListingPage = { name: &quot;Ürün listesi&quot; };
+export const NotFoundPage = { name: &quot;Bulunamayan sayfa&quot; };
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Sayfalar } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Anasayfa</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const HomePage = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ürün listesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ListingPage = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bulunamayan sayfa</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const NotFoundPage = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Sayfayapısı">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Sayfayapısı</h2>
+      <div class="badges">
+        <label for="c-error-5-yapi-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-5-yapi-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-5-yapi-stories" class="badge ok as-toggle">9 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Shell.stories.tsx">yapi · ./stories/Shell.stories.tsx</div>
+    
+    <div class="hint">Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-5-yapi-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-5-yapi-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-5-yapi-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Shell.stories.tsx: (4:0)
+&gt; 4 | export default { title: &quot;Sayfa yapısı&quot;, id: &quot;yapi&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+    | ^
+
+./stories/Shell.stories.tsx:
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+
+/** Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır. */
+export default { title: &quot;Sayfa yapısı&quot;, id: &quot;yapi&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+export const SiteHeader = { name: &quot;Üst başlık&quot; };
+export const CategoryMenu = { name: &quot;Kategori menüsü&quot; };
+export const CurrencyMenu = { name: &quot;Para birimi menüsü&quot; };
+export const MobileMenu = { name: &quot;Telefon menüsü&quot; };
+export const CartDrawer = { name: &quot;Sepet çekmecesi&quot; };
+export const CartBar = { name: &quot;Sepet çubuğu&quot; };
+export const BottomBar = { name: &quot;Alt menü&quot; };
+export const QuickAccess = { name: &quot;Hızlı erişim düğmesi&quot; };
+export const SiteFooter = { name: &quot;Alt bilgi&quot; };
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Sayfayapısı } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Üst başlık</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SiteHeader = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Kategori menüsü</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CategoryMenu = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Para birimi menüsü</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CurrencyMenu = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Telefon menüsü</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const MobileMenu = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sepet çekmecesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CartDrawer = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sepet çubuğu</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const CartBar = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Alt menü</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BottomBar = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Hızlı erişim düğmesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const QuickAccess = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Alt bilgi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SiteFooter = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Ürünlistesi">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Ürünlistesi</h2>
+      <div class="badges">
+        <label for="c-error-6-liste-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-6-liste-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-6-liste-stories" class="badge ok as-toggle">9 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="./stories/Listing.stories.tsx">liste · ./stories/Listing.stories.tsx</div>
+    
+    <div class="hint">Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.</div>
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-6-liste-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-6-liste-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-6-liste-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+stories/Listing.stories.tsx: (4:0)
+&gt; 4 | export default { title: &quot;Ürün listesi&quot;, id: &quot;liste&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+    | ^
+
+./stories/Listing.stories.tsx:
+import type { Meta } from &quot;@storybook/react-vite&quot;;
+
+/** Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır. */
+export default { title: &quot;Ürün listesi&quot;, id: &quot;liste&quot;, render: () =&gt; &lt;&gt;&lt;/&gt; } satisfies Meta;
+export const BudgetPicker = { name: &quot;Bütçe seçici&quot; };
+export const SubcategoryRail = { name: &quot;Alt kategori şeridi&quot; };
+export const FilterPanel = { name: &quot;Filtreler&quot; };
+export const FilterDrawer = { name: &quot;Filtre çekmecesi&quot; };
+export const FilterChips = { name: &quot;Seçili filtreler&quot; };
+export const ProductCards = { name: &quot;Ürün kartları&quot; };
+export const OrderList = { name: &quot;Sipariş listesi&quot; };
+export const SummaryTable = { name: &quot;Koşul özeti&quot; };
+export const ListingClosing = { name: &quot;Liste kapanışı&quot; };
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">Specify an @import jsdoc tag on your component or your stories meta such as @import import { Ürünlistesi } from &#39;my-design-system&#39;;</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Bütçe seçici</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const BudgetPicker = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Alt kategori şeridi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SubcategoryRail = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Filtreler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FilterPanel = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Filtre çekmecesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FilterDrawer = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Seçili filtreler</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const FilterChips = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Ürün kartları</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ProductCards = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Sipariş listesi</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const OrderList = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Koşul özeti</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const SummaryTable = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Liste kapanışı</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const ListingClosing = () =&gt; &lt;&gt;&lt;/&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article></div>
+        </section>
+      </div>
+    
+    
+  </div>
+</main>
+</body>
+</html>  

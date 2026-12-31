@@ -1,0 +1,133 @@
+{
+  "components": {
+    "genux": {
+      "id": "genux",
+      "name": "GenUX",
+      "path": "./stories/GenUX.stories.tsx",
+      "import": "import {\n  GenUXAccordion,\n  GenUXAlert,\n  GenUXAutoComplete,\n  GenUXBreadcrumb,\n  GenUXButton,\n  GenUXCard,\n  GenUXFilterPanel,\n  GenUXIcon,\n  GenUXIconButton,\n  GenUXInput,\n  GenUXPagination,\n  GenUXPill,\n  GenUXSegmented,\n  GenUXSelect,\n  GenUXSlider,\n  GenUXTabs,\n  QuantityInput,\n} from '@istoc/ui';",
+      "stories": {
+        "genux--buttons": {
+          "id": "genux--buttons",
+          "name": "Düğmeler",
+          "snippet": "const Buttons = () => (\n  <div className=\"grid gap-4\">\n    <div className=\"flex flex-wrap items-center gap-3\">\n      <GenUXButton width=\"content\" text=\"Teklif isteyin\" />\n      <GenUXButton width=\"content\" fill=\"outline\" text=\"Sepete gidin\" />\n      <GenUXButton width=\"content\" fill=\"text\" text=\"Temizleyin\" />\n      <GenUXButton width=\"content\" text=\"Kapalı\" disabled />\n      <GenUXIconButton icon=\"list\" aria-label=\"Menü\" />\n      <GenUXIconButton icon=\"trash\" size=\"sm\" fill=\"text\" aria-label=\"Çıkarın\" />\n    </div>\n    <GenUXButton width=\"full\" text=\"Tam genişlik\" />\n  </div>\n);",
+          "template": [
+            "const Buttons = () => (\n  <div className=\"grid gap-4\">\n    <div className=\"flex flex-wrap items-center gap-3\">\n      <GenUXButton width=\"content\" text=\"Teklif isteyin\" />\n      <GenUXButton width=\"content\" fill=\"outline\" text=\"Sepete gidin\" />\n      <GenUXButton width=\"content\" fill=\"text\" text=\"Temizleyin\" />\n      <GenUXButton width=\"content\" text=\"Kapalı\" disabled />\n      <GenUXIconButton icon=\"list\" aria-label=\"Menü\" />\n      <GenUXIconButton icon=\"trash\" size=\"sm\" fill=\"text\" aria-label=\"Çıkarın\" />\n    </div>\n    <GenUXButton width=\"full\" text=\"Tam genişlik\" />\n  </div>\n);"
+          ]
+        },
+        "genux--inputs": {
+          "id": "genux--inputs",
+          "name": "Yazı alanları",
+          "snippet": "const Inputs = () => <Fields />;",
+          "template": [
+            "const Inputs = () => <Fields />;"
+          ]
+        },
+        "genux--select": {
+          "id": "genux--select",
+          "name": "Açılır liste",
+          "snippet": "const Select = () => <div className=\"max-w-60\"><GenUXSelect aria-label=\"Sıralama\" defaultValue=\"onerilen\" options={[{ value: \"onerilen\", label: \"Önerilen\" }, { value: \"tutar\", label: \"En düşük tutar\" }, { value: \"ucuz\", label: \"En ucuz\" }, { value: \"pahali\", label: \"En pahalı\" }, { value: \"adet\", label: \"En az adet\" }]} /></div>;",
+          "template": [
+            "const Select = () => <div className=\"max-w-60\"><GenUXSelect aria-label=\"Sıralama\" defaultValue=\"onerilen\" options={[{ value: \"onerilen\", label: \"Önerilen\" }, { value: \"tutar\", label: \"En düşük tutar\" }, { value: \"ucuz\", label: \"En ucuz\" }, { value: \"pahali\", label: \"En pahalı\" }, { value: \"adet\", label: \"En az adet\" }]} /></div>;"
+          ]
+        },
+        "genux--quantity": {
+          "id": "genux--quantity",
+          "name": "Adet alanı",
+          "snippet": "const Quantity = () => <Amount />;",
+          "template": [
+            "const Quantity = () => <Amount />;"
+          ]
+        },
+        "genux--slider": {
+          "id": "genux--slider",
+          "name": "Kaydırıcı",
+          "snippet": "const Slider = () => <div className=\"grid max-w-prose gap-8 py-4\"><GenUXSlider defaultValue={40} ariaLabelForHandle=\"Bütçe\" /><GenUXSlider range defaultValue={[20, 70]} ariaLabelForHandle={[\"En az\", \"En çok\"]} /></div>;",
+          "template": [
+            "const Slider = () => <div className=\"grid max-w-prose gap-8 py-4\"><GenUXSlider defaultValue={40} ariaLabelForHandle=\"Bütçe\" /><GenUXSlider range defaultValue={[20, 70]} ariaLabelForHandle={[\"En az\", \"En çok\"]} /></div>;"
+          ]
+        },
+        "genux--filter-controls": {
+          "id": "genux--filter-controls",
+          "name": "Onay kutusu ve radyo",
+          "snippet": "const FilterControls = () => <Filters />;",
+          "template": [
+            "const FilterControls = () => <Filters />;"
+          ]
+        },
+        "genux--segmented": {
+          "id": "genux--segmented",
+          "name": "Bölmeli seçim",
+          "snippet": "const Segmented = () => <GenUXSegmented aria-label=\"Görünüm\" defaultValue=\"Kartlar\" options={[\"Kartlar\", \"Sipariş listesi\"]} />;",
+          "template": [
+            "const Segmented = () => <GenUXSegmented aria-label=\"Görünüm\" defaultValue=\"Kartlar\" options={[\"Kartlar\", \"Sipariş listesi\"]} />;"
+          ]
+        },
+        "genux--tabs": {
+          "id": "genux--tabs",
+          "name": "Sekmeler",
+          "snippet": "const Tabs = () => <GenUXTabs label=\"Ürün bilgisi\" items={[{ key: \"aciklama\", label: \"Açıklama\", children: \"Ürünün açıklaması.\" }, { key: \"sartlar\", label: \"Sipariş şartları\", children: \"En az adet ve teslim süresi.\" }]} />;",
+          "template": [
+            "const Tabs = () => <GenUXTabs label=\"Ürün bilgisi\" items={[{ key: \"aciklama\", label: \"Açıklama\", children: \"Ürünün açıklaması.\" }, { key: \"sartlar\", label: \"Sipariş şartları\", children: \"En az adet ve teslim süresi.\" }]} />;"
+          ]
+        },
+        "genux--accordion": {
+          "id": "genux--accordion",
+          "name": "Açılır başlıklar",
+          "snippet": "const Accordion = () => <GenUXAccordion defaultActiveKey=\"1\" items={[{ key: \"1\", label: \"En az kaç adet alabilirim?\", children: \"Her ürünün en az adedi kartında yazar.\" }, { key: \"2\", label: \"Fiyatlara KDV dahil mi?\", children: \"Evet, fiyatlara KDV dahildir.\" }]} />;",
+          "template": [
+            "const Accordion = () => <GenUXAccordion defaultActiveKey=\"1\" items={[{ key: \"1\", label: \"En az kaç adet alabilirim?\", children: \"Her ürünün en az adedi kartında yazar.\" }, { key: \"2\", label: \"Fiyatlara KDV dahil mi?\", children: \"Evet, fiyatlara KDV dahildir.\" }]} />;"
+          ]
+        },
+        "genux--card": {
+          "id": "genux--card",
+          "name": "Kart",
+          "snippet": "const Card = () => <div className=\"max-w-80\"><GenUXCard title=\"Örnek Plastik\">Saklama kabı ve mutfak gereçleri üreticisi.</GenUXCard></div>;",
+          "template": [
+            "const Card = () => <div className=\"max-w-80\"><GenUXCard title=\"Örnek Plastik\">Saklama kabı ve mutfak gereçleri üreticisi.</GenUXCard></div>;"
+          ]
+        },
+        "genux--pills": {
+          "id": "genux--pills",
+          "name": "Etiketler",
+          "snippet": "const Pills = () => <div className=\"flex flex-wrap gap-2\"><GenUXPill>Üretici</GenUXPill><GenUXPill>3 iş günü</GenUXPill><GenUXPill>KDV dahil</GenUXPill></div>;",
+          "template": [
+            "const Pills = () => <div className=\"flex flex-wrap gap-2\"><GenUXPill>Üretici</GenUXPill><GenUXPill>3 iş günü</GenUXPill><GenUXPill>KDV dahil</GenUXPill></div>;"
+          ]
+        },
+        "genux--alert": {
+          "id": "genux--alert",
+          "name": "Bildirim",
+          "snippet": "const Alert = () => (\n  <div className=\"grid max-w-prose gap-3\">\n    {([\"info\", \"success\", \"warning\", \"error\"] as const).map((status) => <GenUXAlert key={status} status={status} title={{ info: \"Ürün çıkarıldı\", success: \"İsteğiniz gönderildi\", warning: \"Adet en azın altında\", error: \"Gönderilemedi\" }[status]} description=\"Ayrıntı burada yazar.\" />)}\n  </div>\n);",
+          "template": [
+            "const Alert = () => (\n  <div className=\"grid max-w-prose gap-3\">\n    {([\"info\", \"success\", \"warning\", \"error\"] as const).map((status) => <GenUXAlert key={status} status={status} title={{ info: \"Ürün çıkarıldı\", success: \"İsteğiniz gönderildi\", warning: \"Adet en azın altında\", error: \"Gönderilemedi\" }[status]} description=\"Ayrıntı burada yazar.\" />)}\n  </div>\n);"
+          ]
+        },
+        "genux--breadcrumb": {
+          "id": "genux--breadcrumb",
+          "name": "Sayfa yolu",
+          "snippet": "const Breadcrumb = () => <GenUXBreadcrumb label=\"Bulunduğunuz yer\" items={[{ key: \"ana\", label: \"Ana sayfa\", href: \"#\" }, { key: \"ev\", label: \"Ev ve Mutfak Gereçleri\", href: \"#\" }, { key: \"kap\", label: \"Saklama Kapları\" }]} />;",
+          "template": [
+            "const Breadcrumb = () => <GenUXBreadcrumb label=\"Bulunduğunuz yer\" items={[{ key: \"ana\", label: \"Ana sayfa\", href: \"#\" }, { key: \"ev\", label: \"Ev ve Mutfak Gereçleri\", href: \"#\" }, { key: \"kap\", label: \"Saklama Kapları\" }]} />;"
+          ]
+        },
+        "genux--pagination": {
+          "id": "genux--pagination",
+          "name": "Sayfalama",
+          "snippet": "const Pagination = () => (\n  <div className=\"grid gap-8\">\n    {[[\"İlk sayfa\", 1], [\"Ortadaki sayfa\", 10], [\"Son sayfa\", 19], [\"Az sayfa\", 2, 70]].map(([title, first, total]) => (\n      <section key={title} className=\"grid gap-3\">\n        <h2 className=\"text-small font-semibold\">{title}</h2>\n        <Pages first={Number(first)} total={total ? Number(total) : undefined} />\n      </section>\n    ))}\n  </div>\n);",
+          "template": [
+            "const Pagination = () => (\n  <div className=\"grid gap-8\">\n    {[[\"İlk sayfa\", 1], [\"Ortadaki sayfa\", 10], [\"Son sayfa\", 19], [\"Az sayfa\", 2, 70]].map(([title, first, total]) => (\n      <section key={title} className=\"grid gap-3\">\n        <h2 className=\"text-small font-semibold\">{title}</h2>\n        <Pages first={Number(first)} total={total ? Number(total) : undefined} />\n      </section>\n    ))}\n  </div>\n);"
+          ]
+        },
+        "genux--icons": {
+          "id": "genux--icons",
+          "name": "Simgeler",
+          "snippet": "const Icons = () => <div className=\"flex flex-wrap gap-4 text-h4\">{[\"house\", \"list\", \"user\", \"bell\", \"trash\", \"check\", \"lock-simple\", \"file-text\", \"headset\", \"squares-four\", \"chart-bar\", \"caret-down\"].map((name) => <GenUXIcon key={name} name={name} />)}</div>;",
+          "template": [
+            "const Icons = () => <div className=\"flex flex-wrap gap-4 text-h4\">{[\"house\", \"list\", \"user\", \"bell\", \"trash\", \"check\", \"lock-simple\", \"file-text\", \"headset\", \"squares-four\", \"chart-bar\", \"caret-down\"].map((name) => <GenUXIcon key={name} name={name} />)}</div>;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

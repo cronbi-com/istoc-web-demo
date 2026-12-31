@@ -1,0 +1,1 @@
+import{r}from"./rolldown-runtime.BLXQ4ufn.js";import{t}from"./react.BtYpAJzN.js";var n=r(t(),1);function e(r){return{Panel:n.lazy(async()=>({default:await r()})),usePreload:()=>n.useEffect(()=>{let t=setTimeout(()=>void r().catch(()=>void 0),2500);return()=>clearTimeout(t)},[])}}export{e as t};

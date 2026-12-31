@@ -1,0 +1,83 @@
+{
+  "v": 1,
+  "components": {
+    "bileşen-listesi": {
+      "id": "bileşen-listesi",
+      "name": "Bileşenlistesi",
+      "docgen": {
+        "$ref": "../services/core/docgen/id-ab42766dcecaf64e.json#/components/bileşen-listesi"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/id-ab42766dcecaf64e.json#/components/bileşen-listesi"
+      }
+    },
+    "yapi": {
+      "id": "yapi",
+      "name": "Sayfayapısı",
+      "description": "Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.",
+      "docgen": {
+        "$ref": "../services/core/docgen/yapi.json#/components/yapi"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/yapi.json#/components/yapi"
+      }
+    },
+    "sayfa": {
+      "id": "sayfa",
+      "name": "Sayfalar",
+      "description": "Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.",
+      "docgen": {
+        "$ref": "../services/core/docgen/sayfa.json#/components/sayfa"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/sayfa.json#/components/sayfa"
+      }
+    },
+    "anasayfa": {
+      "id": "anasayfa",
+      "name": "Anasayfa",
+      "description": "Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.",
+      "docgen": {
+        "$ref": "../services/core/docgen/anasayfa.json#/components/anasayfa"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/anasayfa.json#/components/anasayfa"
+      }
+    },
+    "liste": {
+      "id": "liste",
+      "name": "Ürünlistesi",
+      "description": "Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.",
+      "docgen": {
+        "$ref": "../services/core/docgen/liste.json#/components/liste"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/liste.json#/components/liste"
+      }
+    },
+    "ortak": {
+      "id": "ortak",
+      "name": "Ortak",
+      "docgen": {
+        "$ref": "../services/core/docgen/ortak.json#/components/ortak"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/ortak.json#/components/ortak"
+      }
+    },
+    "genux": {
+      "id": "genux",
+      "name": "GenUX",
+      "docgen": {
+        "$ref": "../services/core/docgen/genux.json#/components/genux"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/genux.json#/components/genux"
+      }
+    }
+  },
+  "meta": {
+    "docgen": "react-component-meta",
+    "durationMs": 0
+  }
+}

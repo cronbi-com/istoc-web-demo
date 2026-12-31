@@ -1,0 +1,1 @@
+import{t}from"./chunk-ZYO2DI6A.kd9h0207.js";import{t as e}from"./jsx-runtime.CSEL2ejO.js";var n=e();function r({retry:e}){return n.jsx(t,{kind:`error`,title:`Kategoriler yüklenemedi`,description:`Bağlantınızı kontrol edip yeniden deneyin.`,actionLabel:`Yeniden deneyin`,onAction:e})}export{r as t};

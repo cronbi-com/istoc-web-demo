@@ -1,0 +1,15 @@
+{
+  "components": {
+    "sayfa": {
+      "id": "sayfa",
+      "path": "./stories/Pages.stories.tsx",
+      "name": "Sayfalar",
+      "description": "Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/Pages.stories.tsx: (4:0)\n> 4 | export default { title: \"Sayfalar\", id: \"sayfa\", render: () => <></> } satisfies Meta;\n    | ^\n\n./stories/Pages.stories.tsx:\nimport type { Meta } from \"@storybook/react-vite\";\n\n/** Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır. */\nexport default { title: \"Sayfalar\", id: \"sayfa\", render: () => <></> } satisfies Meta;\nexport const HomePage = { name: \"Anasayfa\" };\nexport const ListingPage = { name: \"Ürün listesi\" };\nexport const NotFoundPage = { name: \"Bulunamayan sayfa\" };\n"
+      }
+    }
+  }
+}

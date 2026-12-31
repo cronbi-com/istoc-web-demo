@@ -1,0 +1,188 @@
+{
+  "components": {
+    "anasayfa": {
+      "id": "anasayfa",
+      "name": "Anasayfa",
+      "path": "./stories/Home.stories.tsx",
+      "stories": {
+        "anasayfa--hero": {
+          "id": "anasayfa--hero",
+          "name": "Açılış",
+          "snippet": "const Hero = () => <></>;",
+          "template": [
+            "const Hero = () => <></>;"
+          ]
+        },
+        "anasayfa--hero-search": {
+          "id": "anasayfa--hero-search",
+          "name": "Büyük arama",
+          "snippet": "const HeroSearch = () => <></>;",
+          "template": [
+            "const HeroSearch = () => <></>;"
+          ]
+        },
+        "anasayfa--stats": {
+          "id": "anasayfa--stats",
+          "name": "Rakamlar",
+          "snippet": "const Stats = () => <></>;",
+          "template": [
+            "const Stats = () => <></>;"
+          ]
+        },
+        "anasayfa--section-index": {
+          "id": "anasayfa--section-index",
+          "name": "Bölüm çubuğu",
+          "snippet": "const SectionIndex = () => <></>;",
+          "template": [
+            "const SectionIndex = () => <></>;"
+          ]
+        },
+        "anasayfa--why": {
+          "id": "anasayfa--why",
+          "name": "Neden iStoc",
+          "snippet": "const Why = () => <></>;",
+          "template": [
+            "const Why = () => <></>;"
+          ]
+        },
+        "anasayfa--categories": {
+          "id": "anasayfa--categories",
+          "name": "Kategoriler",
+          "snippet": "const Categories = () => <></>;",
+          "template": [
+            "const Categories = () => <></>;"
+          ]
+        },
+        "anasayfa--category-explorer": {
+          "id": "anasayfa--category-explorer",
+          "name": "Kategori süzgeci",
+          "snippet": "const CategoryExplorer = () => <></>;",
+          "template": [
+            "const CategoryExplorer = () => <></>;"
+          ]
+        },
+        "anasayfa--products": {
+          "id": "anasayfa--products",
+          "name": "Ürünler",
+          "snippet": "const Products = () => <></>;",
+          "template": [
+            "const Products = () => <></>;"
+          ]
+        },
+        "anasayfa--quote": {
+          "id": "anasayfa--quote",
+          "name": "Teklif isteği",
+          "snippet": "const Quote = () => <></>;",
+          "template": [
+            "const Quote = () => <></>;"
+          ]
+        },
+        "anasayfa--manufacturers": {
+          "id": "anasayfa--manufacturers",
+          "name": "Üreticiler",
+          "snippet": "const Manufacturers = () => <></>;",
+          "template": [
+            "const Manufacturers = () => <></>;"
+          ]
+        },
+        "anasayfa--order-process": {
+          "id": "anasayfa--order-process",
+          "name": "Sipariş süreci",
+          "snippet": "const OrderProcess = () => <></>;",
+          "template": [
+            "const OrderProcess = () => <></>;"
+          ]
+        },
+        "anasayfa--faq": {
+          "id": "anasayfa--faq",
+          "name": "Sık sorulan sorular",
+          "snippet": "const Faq = () => <></>;",
+          "template": [
+            "const Faq = () => <></>;"
+          ]
+        },
+        "anasayfa--sellers": {
+          "id": "anasayfa--sellers",
+          "name": "Satıcılar",
+          "snippet": "const Sellers = () => <></>;",
+          "template": [
+            "const Sellers = () => <></>;"
+          ]
+        },
+        "anasayfa--directory": {
+          "id": "anasayfa--directory",
+          "name": "Dizin",
+          "snippet": "const Directory = () => <></>;",
+          "template": [
+            "const Directory = () => <></>;"
+          ]
+        },
+        "anasayfa--places": {
+          "id": "anasayfa--places",
+          "name": "Ticaret merkezleri",
+          "snippet": "const Places = () => <></>;",
+          "template": [
+            "const Places = () => <></>;"
+          ]
+        },
+        "anasayfa--planned-services": {
+          "id": "anasayfa--planned-services",
+          "name": "Planlanan hizmetler",
+          "snippet": "const PlannedServices = () => <></>;",
+          "template": [
+            "const PlannedServices = () => <></>;"
+          ]
+        },
+        "anasayfa--payment-flow": {
+          "id": "anasayfa--payment-flow",
+          "name": "Güvenli ödeme akışı",
+          "snippet": "const PaymentFlow = () => <></>;",
+          "template": [
+            "const PaymentFlow = () => <></>;"
+          ]
+        },
+        "anasayfa--new-customers": {
+          "id": "anasayfa--new-customers",
+          "name": "Yeni müşteri yolları",
+          "snippet": "const NewCustomers = () => <></>;",
+          "template": [
+            "const NewCustomers = () => <></>;"
+          ]
+        },
+        "anasayfa--reorder": {
+          "id": "anasayfa--reorder",
+          "name": "Yeniden sipariş",
+          "snippet": "const Reorder = () => <></>;",
+          "template": [
+            "const Reorder = () => <></>;"
+          ]
+        },
+        "anasayfa--tools": {
+          "id": "anasayfa--tools",
+          "name": "Araçlar",
+          "snippet": "const Tools = () => <></>;",
+          "template": [
+            "const Tools = () => <></>;"
+          ]
+        },
+        "anasayfa--topic-library": {
+          "id": "anasayfa--topic-library",
+          "name": "İçerik kütüphanesi",
+          "snippet": "const TopicLibrary = () => <></>;",
+          "template": [
+            "const TopicLibrary = () => <></>;"
+          ]
+        },
+        "anasayfa--closing": {
+          "id": "anasayfa--closing",
+          "name": "Kapanış",
+          "snippet": "const Closing = () => <></>;",
+          "template": [
+            "const Closing = () => <></>;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

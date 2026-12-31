@@ -1,0 +1,84 @@
+{
+  "components": {
+    "yapi": {
+      "id": "yapi",
+      "name": "Sayfayapısı",
+      "path": "./stories/Shell.stories.tsx",
+      "stories": {
+        "yapi--site-header": {
+          "id": "yapi--site-header",
+          "name": "Üst başlık",
+          "snippet": "const SiteHeader = () => <></>;",
+          "template": [
+            "const SiteHeader = () => <></>;"
+          ]
+        },
+        "yapi--category-menu": {
+          "id": "yapi--category-menu",
+          "name": "Kategori menüsü",
+          "snippet": "const CategoryMenu = () => <></>;",
+          "template": [
+            "const CategoryMenu = () => <></>;"
+          ]
+        },
+        "yapi--currency-menu": {
+          "id": "yapi--currency-menu",
+          "name": "Para birimi menüsü",
+          "snippet": "const CurrencyMenu = () => <></>;",
+          "template": [
+            "const CurrencyMenu = () => <></>;"
+          ]
+        },
+        "yapi--mobile-menu": {
+          "id": "yapi--mobile-menu",
+          "name": "Telefon menüsü",
+          "snippet": "const MobileMenu = () => <></>;",
+          "template": [
+            "const MobileMenu = () => <></>;"
+          ]
+        },
+        "yapi--cart-drawer": {
+          "id": "yapi--cart-drawer",
+          "name": "Sepet çekmecesi",
+          "snippet": "const CartDrawer = () => <></>;",
+          "template": [
+            "const CartDrawer = () => <></>;"
+          ]
+        },
+        "yapi--cart-bar": {
+          "id": "yapi--cart-bar",
+          "name": "Sepet çubuğu",
+          "snippet": "const CartBar = () => <></>;",
+          "template": [
+            "const CartBar = () => <></>;"
+          ]
+        },
+        "yapi--bottom-bar": {
+          "id": "yapi--bottom-bar",
+          "name": "Alt menü",
+          "snippet": "const BottomBar = () => <></>;",
+          "template": [
+            "const BottomBar = () => <></>;"
+          ]
+        },
+        "yapi--quick-access": {
+          "id": "yapi--quick-access",
+          "name": "Hızlı erişim düğmesi",
+          "snippet": "const QuickAccess = () => <></>;",
+          "template": [
+            "const QuickAccess = () => <></>;"
+          ]
+        },
+        "yapi--site-footer": {
+          "id": "yapi--site-footer",
+          "name": "Alt bilgi",
+          "snippet": "const SiteFooter = () => <></>;",
+          "template": [
+            "const SiteFooter = () => <></>;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,21 @@
+{
+  "components": {
+    "bileşen-listesi": {
+      "id": "bileşen-listesi",
+      "name": "Bileşenlistesi",
+      "path": "./stories/ComponentList.stories.tsx",
+      "import": "import { ComponentList } from './ComponentList';",
+      "stories": {
+        "bileşen-listesi--all": {
+          "id": "bileşen-listesi--all",
+          "name": "Bütün bileşenler",
+          "snippet": "const All = () => <ComponentList />;",
+          "template": [
+            "const All = () => <ComponentList />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,36 @@
+{
+  "components": {
+    "sayfa": {
+      "id": "sayfa",
+      "name": "Sayfalar",
+      "path": "./stories/Pages.stories.tsx",
+      "stories": {
+        "sayfa--home-page": {
+          "id": "sayfa--home-page",
+          "name": "Anasayfa",
+          "snippet": "const HomePage = () => <></>;",
+          "template": [
+            "const HomePage = () => <></>;"
+          ]
+        },
+        "sayfa--listing-page": {
+          "id": "sayfa--listing-page",
+          "name": "Ürün listesi",
+          "snippet": "const ListingPage = () => <></>;",
+          "template": [
+            "const ListingPage = () => <></>;"
+          ]
+        },
+        "sayfa--not-found-page": {
+          "id": "sayfa--not-found-page",
+          "name": "Bulunamayan sayfa",
+          "snippet": "const NotFoundPage = () => <></>;",
+          "template": [
+            "const NotFoundPage = () => <></>;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

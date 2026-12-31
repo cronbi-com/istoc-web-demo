@@ -1,0 +1,14 @@
+{
+  "components": {
+    "bileşen-listesi": {
+      "id": "bileşen-listesi",
+      "path": "./stories/ComponentList.stories.tsx",
+      "name": "Bileşenlistesi",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/ComponentList.stories.tsx: (4:0)\n> 4 | export default { title: \"Bileşen listesi\", parameters: { plain: true } } satisfies Meta;\n    | ^\n\n./stories/ComponentList.stories.tsx:\nimport type { Meta } from \"@storybook/react-vite\";\nimport { ComponentList } from \"./ComponentList\";\n\nexport default { title: \"Bileşen listesi\", parameters: { plain: true } } satisfies Meta;\nexport const All = { name: \"Bütün bileşenler\", render: () => <ComponentList /> };\n"
+      }
+    }
+  }
+}

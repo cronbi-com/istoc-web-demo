@@ -1,0 +1,133 @@
+{
+  "components": {
+    "ortak": {
+      "id": "ortak",
+      "name": "Ortak",
+      "path": "./stories/Shared.stories.tsx",
+      "import": "import { ActionLinks } from '@/shared/components/ActionLinks';\nimport { CartLines } from '@/shared/components/CartLines';\nimport { CartSummary } from '@/shared/components/CartSummary';\nimport { CategoryIcon } from '@/shared/components/CategoryIcon';\nimport { CategoryRow } from '@/shared/components/CategoryRow';\nimport { Checklist as ChecklistBlock } from '@/shared/components/Checklist';\nimport { CloseOutlined, RightOutlined } from '@istoc/ui/icons';\nimport { Facts as FactsBlock, ProductFacts } from '@/shared/components/Facts';\nimport { FilterTabs as FilterTabsBlock } from '@/shared/components/FilterTabs';\nimport { GenUXButton, UiProvider } from '@istoc/ui';\nimport { Money as MoneyBlock } from '@/shared/components/Money';\nimport { PanelButton as PanelButtonBlock } from '@/shared/components/PanelButton';\nimport { Photo as PhotoBlock } from '@/shared/components/Photo';\nimport { QueryError } from '@/shared/components/QueryError';\nimport { SectionSkeleton as SectionSkeletonBlock } from '@/shared/components/SectionSkeleton';\nimport { SellerLink } from '@/shared/components/SellerLink';\nimport { StatusBlock } from '@/shared/components/StatusBlock';\nimport { StepList as StepListBlock } from '@/shared/components/StepList';\nimport { TextLink } from '@/shared/components/TextLink';\nimport { TopicIcon } from '@/shared/components/TopicIcon';\nimport { UndoNotice } from '@/shared/components/UndoNotice';\nimport { VerifiedBadge } from '@/shared/components/VerifiedBadge';",
+      "stories": {
+        "ortak--action-links-story": {
+          "id": "ortak--action-links-story",
+          "name": "Eylem bağlantıları",
+          "snippet": "const ActionLinksStory = () => (\n  <div className=\"grid gap-6\">\n    <ActionLinks fill=\"solid\" links={[{ label: \"Ürünlere bakın\", href: \"#\" }, { label: \"Bütün kategoriler\", href: \"#\" }]} />\n    <ActionLinks links={[{ label: \"Teklif isteyin\", href: \"#\" }, { label: \"Nasıl çalışır\", href: \"#\" }]} />\n    <TextLink href=\"#\">Tümünü görün</TextLink>\n  </div>\n);",
+          "template": [
+            "const ActionLinksStory = () => (\n  <div className=\"grid gap-6\">\n    <ActionLinks fill=\"solid\" links={[{ label: \"Ürünlere bakın\", href: \"#\" }, { label: \"Bütün kategoriler\", href: \"#\" }]} />\n    <ActionLinks links={[{ label: \"Teklif isteyin\", href: \"#\" }, { label: \"Nasıl çalışır\", href: \"#\" }]} />\n    <TextLink href=\"#\">Tümünü görün</TextLink>\n  </div>\n);"
+          ]
+        },
+        "ortak--money": {
+          "id": "ortak--money",
+          "name": "Tutar",
+          "snippet": "const Money = () => (\n  <div className=\"grid gap-6\">\n    <div className=\"flex flex-wrap items-baseline gap-6\"><MoneyBlock amount={42.5} size=\"small\" /><MoneyBlock amount={42.5} /><MoneyBlock amount={5100} size=\"large\" /></div>\n    <Turning />\n  </div>\n);",
+          "template": [
+            "const Money = () => (\n  <div className=\"grid gap-6\">\n    <div className=\"flex flex-wrap items-baseline gap-6\"><MoneyBlock amount={42.5} size=\"small\" /><MoneyBlock amount={42.5} /><MoneyBlock amount={5100} size=\"large\" /></div>\n    <Turning />\n  </div>\n);"
+          ]
+        },
+        "ortak--photo": {
+          "id": "ortak--photo",
+          "name": "Görsel ve yer tutucu",
+          "snippet": "const Photo = () => (\n  <div className=\"flex flex-wrap gap-4\">\n    <PhotoBlock src=\"/liste/LST-00526.webp\" alt=\"Saklama kabı\" width={240} height={240} className=\"product-photo size-40\" />\n    <PhotoBlock alt=\"\" width={240} height={240} className=\"product-photo size-40\" />\n    <PhotoBlock alt=\"\" width={64} height={64} className=\"product-photo size-16\" />\n  </div>\n);",
+          "template": [
+            "const Photo = () => (\n  <div className=\"flex flex-wrap gap-4\">\n    <PhotoBlock src=\"/liste/LST-00526.webp\" alt=\"Saklama kabı\" width={240} height={240} className=\"product-photo size-40\" />\n    <PhotoBlock alt=\"\" width={240} height={240} className=\"product-photo size-40\" />\n    <PhotoBlock alt=\"\" width={64} height={64} className=\"product-photo size-16\" />\n  </div>\n);"
+          ]
+        },
+        "ortak--category-row-story": {
+          "id": "ortak--category-row-story",
+          "name": "Kategori satırı",
+          "snippet": "const CategoryRowStory = () => (\n  <div className=\"grid max-w-prose gap-2\">\n    <CategoryRow node={node(\"ev-ve-mutfak-gerecleri\", \"Ev ve Mutfak Gereçleri\", 4210)}>4.210</CategoryRow>\n    <CategoryRow node={node(\"temizlik-ve-hijyen-urunleri\", \"Temizlik ve Hijyen Ürünleri\", 860)}>860</CategoryRow>\n    <div className=\"flex gap-3\">{[\"ev-ve-mutfak-gerecleri\", \"mobilya\", \"hirdavat\", \"otomotiv\"].map((slug) => <CategoryIcon key={slug} slug={slug} />)}</div>\n  </div>\n);",
+          "template": [
+            "const CategoryRowStory = () => (\n  <div className=\"grid max-w-prose gap-2\">\n    <CategoryRow node={node(\"ev-ve-mutfak-gerecleri\", \"Ev ve Mutfak Gereçleri\", 4210)}>4.210</CategoryRow>\n    <CategoryRow node={node(\"temizlik-ve-hijyen-urunleri\", \"Temizlik ve Hijyen Ürünleri\", 860)}>860</CategoryRow>\n    <div className=\"flex gap-3\">{[\"ev-ve-mutfak-gerecleri\", \"mobilya\", \"hirdavat\", \"otomotiv\"].map((slug) => <CategoryIcon key={slug} slug={slug} />)}</div>\n  </div>\n);"
+          ]
+        },
+        "ortak--verified-seller": {
+          "id": "ortak--verified-seller",
+          "name": "Doğrulanmış satıcı",
+          "snippet": "const VerifiedSeller = () => <p className=\"flex items-center gap-1.5\"><SellerLink name=\"Örnek Plastik\" href=\"#\" /><VerifiedBadge /></p>;",
+          "template": [
+            "const VerifiedSeller = () => <p className=\"flex items-center gap-1.5\"><SellerLink name=\"Örnek Plastik\" href=\"#\" /><VerifiedBadge /></p>;"
+          ]
+        },
+        "ortak--facts": {
+          "id": "ortak--facts",
+          "name": "Bilgi satırları",
+          "snippet": "const Facts = () => (\n  <div className=\"grid max-w-prose gap-6\">\n    <FactsBlock items={[{ label: \"Kuruluş\", value: \"1998\" }, { label: \"Üretim yeri\", value: \"İstanbul\" }]} />\n    {products[0] && <ProductFacts product={products[0]} />}\n  </div>\n);",
+          "template": [
+            "const Facts = () => (\n  <div className=\"grid max-w-prose gap-6\">\n    <FactsBlock items={[{ label: \"Kuruluş\", value: \"1998\" }, { label: \"Üretim yeri\", value: \"İstanbul\" }]} />\n    {products[0] && <ProductFacts product={products[0]} />}\n  </div>\n);"
+          ]
+        },
+        "ortak--step-list": {
+          "id": "ortak--step-list",
+          "name": "Adımlar",
+          "snippet": "const StepList = () => <div className=\"grid gap-10\"><StepListBlock steps={steps} /><StepListBlock horizontal steps={steps} /></div>;",
+          "template": [
+            "const StepList = () => <div className=\"grid gap-10\"><StepListBlock steps={steps} /><StepListBlock horizontal steps={steps} /></div>;"
+          ]
+        },
+        "ortak--checklist": {
+          "id": "ortak--checklist",
+          "name": "Madde listesi",
+          "snippet": "const Checklist = () => <ChecklistBlock items={[\"Vergi kaydı doğrulandı\", \"Mağaza adresi doğrulandı\", \"Banka hesabı doğrulandı\"]} />;",
+          "template": [
+            "const Checklist = () => <ChecklistBlock items={[\"Vergi kaydı doğrulandı\", \"Mağaza adresi doğrulandı\", \"Banka hesabı doğrulandı\"]} />;"
+          ]
+        },
+        "ortak--topic-icons": {
+          "id": "ortak--topic-icons",
+          "name": "Konu simgeleri",
+          "snippet": "const TopicIcons = () => <div className=\"flex flex-wrap gap-3\">{([\"place\", \"verified\", \"price\", \"payment\", \"record\", \"support\", \"commission\", \"direct\", \"time\", \"tools\", \"request\", \"library\"] as const).map((topic) => <TopicIcon key={topic} topic={topic} />)}</div>;",
+          "template": [
+            "const TopicIcons = () => <div className=\"flex flex-wrap gap-3\">{([\"place\", \"verified\", \"price\", \"payment\", \"record\", \"support\", \"commission\", \"direct\", \"time\", \"tools\", \"request\", \"library\"] as const).map((topic) => <TopicIcon key={topic} topic={topic} />)}</div>;"
+          ]
+        },
+        "ortak--filter-tabs": {
+          "id": "ortak--filter-tabs",
+          "name": "Süzgeç sekmeleri",
+          "snippet": "const FilterTabs = () => <Tabs />;",
+          "template": [
+            "const FilterTabs = () => <Tabs />;"
+          ]
+        },
+        "ortak--cart-lines-story": {
+          "id": "ortak--cart-lines-story",
+          "name": "Sepet satırları",
+          "snippet": "const CartLinesStory = () => <WithCart><Lines /></WithCart>;",
+          "template": [
+            "const CartLinesStory = () => <WithCart><Lines /></WithCart>;"
+          ]
+        },
+        "ortak--cart-summary-story": {
+          "id": "ortak--cart-summary-story",
+          "name": "Sepet özeti",
+          "snippet": "const CartSummaryStory = () => <WithCart><CartSummary example={cart} /></WithCart>;",
+          "template": [
+            "const CartSummaryStory = () => <WithCart><CartSummary example={cart} /></WithCart>;"
+          ]
+        },
+        "ortak--panel-button": {
+          "id": "ortak--panel-button",
+          "name": "Çekmece düğmesi",
+          "snippet": "const PanelButton = () => <div className=\"flex gap-3\"><PanelButtonBlock label=\"Kapatın\" icon={<CloseOutlined />} onClick={() => {}} /><PanelButtonBlock label=\"Geri dönün\" icon={<RightOutlined rotate={180} />} onClick={() => {}} /></div>;",
+          "template": [
+            "const PanelButton = () => <div className=\"flex gap-3\"><PanelButtonBlock label=\"Kapatın\" icon={<CloseOutlined />} onClick={() => {}} /><PanelButtonBlock label=\"Geri dönün\" icon={<RightOutlined rotate={180} />} onClick={() => {}} /></div>;"
+          ]
+        },
+        "ortak--status": {
+          "id": "ortak--status",
+          "name": "Boş ve hatalı durum",
+          "snippet": "const Status = () => <UiProvider><div className=\"grid gap-10\"><StatusBlock kind=\"empty\" title=\"Henüz ürün yok\" description=\"Yeni ürünler eklenince burada görünür.\" actionLabel=\"Anasayfaya dönün\" /><QueryError retry={() => {}} /></div></UiProvider>;",
+          "template": [
+            "const Status = () => <UiProvider><div className=\"grid gap-10\"><StatusBlock kind=\"empty\" title=\"Henüz ürün yok\" description=\"Yeni ürünler eklenince burada görünür.\" actionLabel=\"Anasayfaya dönün\" /><QueryError retry={() => {}} /></div></UiProvider>;"
+          ]
+        },
+        "ortak--section-skeleton": {
+          "id": "ortak--section-skeleton",
+          "name": "Yükleniyor iskeleti",
+          "snippet": "const SectionSkeleton = () => <div className=\"max-w-prose\"><SectionSkeletonBlock rows={3} /></div>;",
+          "template": [
+            "const SectionSkeleton = () => <div className=\"max-w-prose\"><SectionSkeletonBlock rows={3} /></div>;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

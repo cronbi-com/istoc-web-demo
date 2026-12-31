@@ -1,0 +1,15 @@
+{
+  "components": {
+    "liste": {
+      "id": "liste",
+      "path": "./stories/Listing.stories.tsx",
+      "name": "Ürünlistesi",
+      "description": "Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/Listing.stories.tsx: (4:0)\n> 4 | export default { title: \"Ürün listesi\", id: \"liste\", render: () => <></> } satisfies Meta;\n    | ^\n\n./stories/Listing.stories.tsx:\nimport type { Meta } from \"@storybook/react-vite\";\n\n/** Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır. */\nexport default { title: \"Ürün listesi\", id: \"liste\", render: () => <></> } satisfies Meta;\nexport const BudgetPicker = { name: \"Bütçe seçici\" };\nexport const SubcategoryRail = { name: \"Alt kategori şeridi\" };\nexport const FilterPanel = { name: \"Filtreler\" };\nexport const FilterDrawer = { name: \"Filtre çekmecesi\" };\nexport const FilterChips = { name: \"Seçili filtreler\" };\nexport const ProductCards = { name: \"Ürün kartları\" };\nexport const OrderList = { name: \"Sipariş listesi\" };\nexport const SummaryTable = { name: \"Koşul özeti\" };\nexport const ListingClosing = { name: \"Liste kapanışı\" };\n"
+      }
+    }
+  }
+}

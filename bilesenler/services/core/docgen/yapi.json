@@ -1,0 +1,15 @@
+{
+  "components": {
+    "yapi": {
+      "id": "yapi",
+      "path": "./stories/Shell.stories.tsx",
+      "name": "Sayfayapısı",
+      "description": "Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/Shell.stories.tsx: (4:0)\n> 4 | export default { title: \"Sayfa yapısı\", id: \"yapi\", render: () => <></> } satisfies Meta;\n    | ^\n\n./stories/Shell.stories.tsx:\nimport type { Meta } from \"@storybook/react-vite\";\n\n/** Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır. */\nexport default { title: \"Sayfa yapısı\", id: \"yapi\", render: () => <></> } satisfies Meta;\nexport const SiteHeader = { name: \"Üst başlık\" };\nexport const CategoryMenu = { name: \"Kategori menüsü\" };\nexport const CurrencyMenu = { name: \"Para birimi menüsü\" };\nexport const MobileMenu = { name: \"Telefon menüsü\" };\nexport const CartDrawer = { name: \"Sepet çekmecesi\" };\nexport const CartBar = { name: \"Sepet çubuğu\" };\nexport const BottomBar = { name: \"Alt menü\" };\nexport const QuickAccess = { name: \"Hızlı erişim düğmesi\" };\nexport const SiteFooter = { name: \"Alt bilgi\" };\n"
+      }
+    }
+  }
+}

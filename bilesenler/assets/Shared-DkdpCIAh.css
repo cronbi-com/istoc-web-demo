@@ -1,0 +1,1 @@
+.panel-close{transition:background-color .2s, scale .16s var(--ease-out);font-size:1.125rem}.panel-close:active{scale:.94}.panel-close .anticon{transition:rotate .2s var(--ease-out)}@media (hover:hover){.panel-close:hover{background:var(--soft)}.panel-close:hover .anticon{rotate:90deg}}

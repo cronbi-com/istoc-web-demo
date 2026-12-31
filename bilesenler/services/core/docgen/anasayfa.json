@@ -1,0 +1,15 @@
+{
+  "components": {
+    "anasayfa": {
+      "id": "anasayfa",
+      "path": "./stories/Home.stories.tsx",
+      "name": "Anasayfa",
+      "description": "Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır.",
+      "jsDocTags": {},
+      "error": {
+        "name": "No component found",
+        "message": "We could not detect the component from your story file. Specify meta.component.\nstories/Home.stories.tsx: (4:0)\n> 4 | export default { title: \"Anasayfa\", id: \"anasayfa\", render: () => <></> } satisfies Meta;\n    | ^\n\n./stories/Home.stories.tsx:\nimport type { Meta } from \"@storybook/react-vite\";\n\n/** Gerçek sayfadan gösterilir; nereden alındığı `inventory.ts` dosyasındadır. */\nexport default { title: \"Anasayfa\", id: \"anasayfa\", render: () => <></> } satisfies Meta;\nexport const Hero = { name: \"Açılış\" };\nexport const HeroSearch = { name: \"Büyük arama\" };\nexport const Stats = { name: \"Rakamlar\" };\nexport const SectionIndex = { name: \"Bölüm çubuğu\" };\nexport const Why = { name: \"Neden iStoc\" };\nexport const Categories = { name: \"Kategoriler\" };\nexport const CategoryExplorer = { name: \"Kategori süzgeci\" };\nexport const Products = { name: \"Ürünler\" };\nexport const Quote = { name: \"Teklif isteği\" };\nexport const Manufacturers = { name: \"Üreticiler\" };\nexport const OrderProcess = { name: \"Sipariş süreci\" };\nexport const Faq = { name: \"Sık sorulan sorular\" };\nexport const Sellers = { name: \"Satıcılar\" };\nexport const Directory = { name: \"Dizin\" };\nexport const Places = { name: \"Ticaret merkezleri\" };\nexport const PlannedServices = { name: \"Planlanan hizmetler\" };\nexport const PaymentFlow = { name: \"Güvenli ödeme akışı\" };\nexport const NewCustomers = { name: \"Yeni müşteri yolları\" };\nexport const Reorder = { name: \"Yeniden sipariş\" };\nexport const Tools = { name: \"Araçlar\" };\nexport const TopicLibrary = { name: \"İçerik kütüphanesi\" };\nexport const Closing = { name: \"Kapanış\" };\n"
+      }
+    }
+  }
+}

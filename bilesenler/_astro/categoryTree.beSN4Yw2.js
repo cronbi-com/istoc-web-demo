@@ -1,0 +1,1 @@
+async function e(e){let t=await e.getHomepageSections(),n={};for(let e of t.flatMap(e=>e.kind===`products`?e.items:[]))(n[e.categoryId]??=[]).push(e);return n}async function t(e){let t=await e.getTopCategories();return Promise.all(t.map(async t=>({category:t,subcategories:await e.getSubcategories(t.id)})))}export{e as n,t};

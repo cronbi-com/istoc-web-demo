@@ -1,0 +1,1 @@
+var e=new Intl.NumberFormat(`tr-TR`),t=e=>`/kategori/${e.slug}`,n=t=>e.format(t),r=({productCount:e,subcategoryCount:t})=>e===null?t?`${n(t)} alt kategori`:void 0:`${n(e)} ürün`;export{n,r,t};
