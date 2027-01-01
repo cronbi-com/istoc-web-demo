@@ -1,1 +1,0 @@
-import{t}from"./UiProvider.DkVDRkYw.js";import{t as e}from"./CartSummary.BTRFPWVU.js";import{o,s as r}from"./cart.BU_wdAnT.js";import{t as i}from"./jsx-runtime.CSEL2ejO.js";var a=i();function n({example:i}){return a.jsx(t,{children:a.jsx(e,{example:r(i,o.use())})})}export{n as SlipIsland};

@@ -1,0 +1,1 @@
+import{t}from"./jsx-runtime.CSEL2ejO.js";var e=t();function n({slices:t,isOn:n}){let r=Math.max(1,...t);return e.jsx(`span`,{"aria-hidden":`true`,className:`budget-spread flex items-end`,children:t.map((t,i)=>e.jsx(`span`,{"data-on":n(i)?``:void 0,style:{height:t?`${Math.max(8,t/r*100)}%`:`1px`}},i))})}export{n as t};
